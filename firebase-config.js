@@ -1,11 +1,9 @@
-// Collez ici la configuration de votre application web Firebase
-// (console Firebase > Paramètres du projet > Vos applications > Configuration SDK).
-// Tant que "apiKey" est vide, l'application fonctionne en mode local (sans synchronisation).
 export default {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyC3QwJPM1lsHHWF--rdNbc3czafgt9kX9k",
+  authDomain: "lacation-v-3-1.firebaseapp.com",
+  projectId: "lacation-v-3-1",
+  storageBucket: "lacation-v-3-1.firebasestorage.app",
+  messagingSenderId: "45436248386",
+  appId: "1:45436248386:web:c069d12c93996431c2e8db",
+  measurementId: "G-XVLN4F0ZZJ"
 };
