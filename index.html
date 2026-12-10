@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loyers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Gestion Loyers</title>
+<style>
+:root{--p:#0f766e;--p2:#115e59;--pl:#ccfbf1;--bg:#f1f5f4;--card:#fff;--tx:#0f172a;--mu:#64748b;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--bd:#e2e8f0;--bar:#e2e8f0}
+:root[data-theme=dark]{--bg:#0b1211;--card:#142120;--tx:#e6f2f0;--mu:#8fa7a3;--bd:#24403c;--pl:#134e4a;--p2:#99f6e4;--bar:#24403c;--ok:#4ade80;--bad:#f87171}
+@media (prefers-color-scheme:dark){:root[data-theme=auto]{--bg:#0b1211;--card:#142120;--tx:#e6f2f0;--mu:#8fa7a3;--bd:#24403c;--pl:#134e4a;--p2:#99f6e4;--bar:#24403c;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.35}
+#app{max-width:560px;margin:0 auto;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+.top{background:var(--p);color:#fff;margin:0 -14px 14px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+.top h1{font-size:18px;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:7px 11px;font-size:15px}
+.sync{font-size:11px;background:rgba(255,255,255,.18);border-radius:10px;padding:3px 8px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.kpi small{color:var(--mu);display:block;font-size:12px}
+.kpi b{font-size:17px;display:block;margin-top:3px}
+.kpi.ok b{color:var(--ok)}.kpi.bad b{color:var(--bad)}.kpi.p b{color:var(--p)}
+:root[data-theme=dark] .kpi.p b{color:#5eead4}
+.bar{height:10px;background:var(--bar);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--p)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border-bottom:0}
+.row .g{flex:1;min-width:0}
+.row .g b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .g small{color:var(--mu)}
+.badge{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:600}
+.b-paid{background:#dcfce7;color:#166534}.b-part{background:#fef3c7;color:#92400e}.b-unpaid{background:#fee2e2;color:#991b1b}.b-t{background:#e0f2fe;color:#075985}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:600;background:var(--p);color:#fff;width:100%}
+.btn.sec{background:var(--bar);color:var(--tx)}.btn.wa{background:#16a34a}.btn.red{background:#fee2e2;color:#991b1b}
+.btn.sm{width:auto;padding:7px 11px;font-size:13px;border-radius:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btns .btn{flex:1;min-width:130px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+input,select,textarea{width:100%;border:1px solid var(--bd);border-radius:10px;padding:11px;font-size:16px;background:var(--card);color:var(--tx);font-family:inherit}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:2px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mnav button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 14px;font-size:16px}
+.mnav b{font-size:16px}
+.empty{text-align:center;color:var(--mu);padding:24px 10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav .in{display:flex;max-width:560px;margin:0 auto}
+nav button{flex:1;background:none;border:0;padding:7px 2px 6px;font-size:11px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:1px}
+nav button span{font-size:20px}
+nav button.on{color:var(--p);font-weight:700}
+.paper{background:var(--card);border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.paper .hd{background:var(--p);color:#fff;padding:16px}
+.paper .hd h2{margin:0;font-size:20px;color:#fff;text-transform:none;letter-spacing:0}
+.paper .hd small{opacity:.9}
+.paper .bd{padding:6px 16px 16px}
+.paper .ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.paper .ln span{color:var(--mu)}.paper .ln b{text-align:right}
+.paper .amt{background:var(--pl);border-radius:10px;padding:12px;margin:12px 0;text-align:center}
+.paper .amt small{display:block;color:var(--p2)}.paper .amt b{font-size:24px;color:var(--p2)}
+.paper .ft{color:var(--mu);font-size:12px;text-align:center;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:130;max-width:92%;display:flex;gap:12px;align-items:center}
+.toast button{background:none;border:0;color:#5eead4;font-weight:700;font-size:14px;padding:0}
+.hint{font-size:12px;color:var(--mu);margin-top:8px}
+.warn{border-color:var(--warn);background:#fffbeb;color:#78350f}
+:root[data-theme=dark] .warn{background:#2a2110;color:#fde68a}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mc{border-radius:10px;padding:8px 2px;text-align:center;font-size:12px;border:1px solid var(--bd);background:var(--card);color:var(--mu)}
+.mc.paid{background:#dcfce7;color:#166534;border-color:#bbf7d0}.mc.part{background:#fef3c7;color:#92400e;border-color:#fde68a}.mc.unpaid{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:7px 4px;border-bottom:1px solid var(--bd);text-align:right}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{color:var(--mu);font-weight:600;font-size:12px}
+.tbl tfoot td{font-weight:700;border-top:2px solid var(--bd)}
+.ovl{position:fixed;inset:0;background:var(--p);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;padding:20px;text-align:center;overflow:auto}
+.ovl input{max-width:300px;text-align:center;font-size:17px}
+.ovl .btn{max-width:300px;background:#fff;color:#0f766e}
+.ovl .lnk{background:none;color:#fff;text-decoration:underline;width:auto;font-weight:400}
+#lock{z-index:100}
+#lock input{font-size:26px;letter-spacing:8px}
+@media print{nav,.top,.btns,.hint,.toast{display:none!important}body{background:#fff}.paper{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Chargement…</div></div>
+<nav><div class="in" id="nav"></div></nav>
+
+<script>
+'use strict';
+/* ================= Mode, rôle, appareil ================= */
+let MODE='local';                       // 'local' (un seul téléphone) ou 'cloud' (synchronisé)
+let ME={uid:null,role:'admin',email:''};// rôle : 'admin' ou 'collector' (encaisseur)
+let FB=null;                            // SDK Firebase (mode cloud)
+const isAdmin=()=>ME.role==='admin';
+
+/* ================= Données ================= */
+const KEY='gestion-loyers-v2',OLD='gestion-loyers-v1',DKEY='gl-device';
+function defaults(){return{v:2,settings:{owner:'',phone:'',address:'',currency:'FCFA',cc:'226',footer:'Merci pour votre paiement.',dueDay:0,closedBefore:''},tenants:[],payments:[],expenses:[]};}
+const cleanCur=c=>String(c==null?'':c).replace(/[<>&"'`]/g,'').trim().slice(0,12);
+function norm(d){const b=defaults();d=d||{};d.settings=Object.assign(b.settings,d.settings||{});d.settings.currency=cleanCur(d.settings.currency)||'FCFA';d.tenants=(d.tenants||[]).map(t=>Object.assign({end:'',deposit:0},t));d.payments=d.payments||[];d.expenses=d.expenses||[];d.v=2;return d;}
+function load(){for(const k of [KEY,OLD]){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.tenants&&d.payments)return norm(d);}catch(e){}}return norm();}
+let db=load();
+let localDb=db;                         // données locales conservées pour l'import vers le cloud
+/* Réglages propres à l'appareil (thème, PIN, dernière sauvegarde) */
+function loadDev(){let d=null;try{d=JSON.parse(localStorage.getItem(DKEY));}catch(e){}
+  if(!d){const s=db.settings;d={theme:s.theme||'auto',pin:s.pin||'',lastBackup:s.lastBackup||0};try{localStorage.setItem(DKEY,JSON.stringify(d));}catch(e){}}
+  ['theme','pin','lastBackup','nextReceipt'].forEach(k=>delete db.settings[k]);
+  return Object.assign({theme:'auto',pin:'',lastBackup:0},d);}
+let dev=loadDev();
+function saveDev(){try{localStorage.setItem(DKEY,JSON.stringify(dev));}catch(e){}}
+function save(){if(MODE!=='local')return;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast('Erreur d\'enregistrement : stockage plein ?');}}
+if(!localStorage.getItem(KEY)&&db.tenants.length)save();
+
+/* ================= Couche d'enregistrement (local ou cloud) ================= */
+const clean=o=>JSON.parse(JSON.stringify(o));
+function permErr(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Action refusée : droits insuffisants.':'Erreur de synchronisation.');}
+const fx={
+  set(col,o){inval();if(MODE==='local'){save();return;}
+    if(col==='tenants'){const {deposit,note,...pub}=o;FB.setDoc(FB.doc(FB.fs,'tenants',o.id),clean(pub)).catch(permErr);if(isAdmin())FB.setDoc(FB.doc(FB.fs,'tenants_private',o.id),{id:o.id,deposit:deposit||0,note:note||''}).catch(permErr);return;}
+    FB.setDoc(FB.doc(FB.fs,col,o.id),clean(o)).catch(permErr);},
+  del(col,id){inval();if(MODE==='local'){save();return;}FB.deleteDoc(FB.doc(FB.fs,col,id)).catch(permErr);if(col==='tenants'&&isAdmin())FB.deleteDoc(FB.doc(FB.fs,'tenants_private',id)).catch(()=>{});},
+  settings(){if(MODE==='local'){save();return;}FB.setDoc(FB.doc(FB.fs,'settings','main'),clean(db.settings),{merge:true}).catch(permErr);}
+};
+function removeDocs(msg,list){
+  list.forEach(([c,o])=>{db[c]=db[c].filter(x=>x.id!==o.id);fx.del(c,o.id);});
+  toast(msg,'Annuler',()=>{list.forEach(([c,o])=>{db[c].push(o);fx.set(c,o);});render();});
+}
+
+/* ================= Utilitaires ================= */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function curMonth(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function monthLabel(k){const x=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(k||'');if(!x)return '?';const s=MONTHS[+x[2]-1];return s.charAt(0).toUpperCase()+s.slice(1)+' '+x[1];}
+function shiftMonth(k,n){let [y,m]=k.split('-').map(Number);m+=n;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return y+'-'+pad(m);}
+function monthsBetween(a,b){const [ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return (by-ay)*12+(bm-am)+1;}
+function fmtDate(iso){const x=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return x?x[3]+'/'+x[2]+'/'+x[1]:'';}
+function moneyN(n){n=Math.round(n||0);return (n<0?'-':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+function money(n){return moneyN(n)+' '+cleanCur(db.settings.currency);}
+const typeLabel=t=>t.type==='magasin'?'Magasin':'Logement';
+const tById=id=>db.tenants.find(t=>t.id===id);
+const pById=id=>db.payments.find(p=>p.id===id);
+const byDate=(a,b)=>(b.date+b.createdAt).localeCompare(a.date+a.createdAt);
+const live=p=>p.status!=='cancelled';
+const vis=()=>isAdmin()?db.payments:db.payments.filter(live);
+const canCancel=p=>live(p)&&(isAdmin()||(p.createdBy&&p.createdBy===ME.uid));
+const byLabel=p=>p.by==='collector'?'Encaisseur':'Admin';
+function toast(m,label,fn){const e=document.createElement('div');e.className='toast';const s=document.createElement('span');s.textContent=m;e.appendChild(s);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();e.remove();};e.appendChild(b);}document.body.appendChild(e);setTimeout(()=>e.remove(),label?7000:2800);}
+function applyTheme(){document.documentElement.dataset.theme=dev.theme||'auto';}
+applyTheme();
+
+/* ================= Calculs ================= */
+const isActiveIn=(t,m)=>m>=t.start&&(!t.end||m<=t.end);
+const isCurrent=t=>!t.end||t.end>=curMonth();
+const lastMonth=t=>t.end&&t.end<curMonth()?t.end:curMonth();
+/* Loyer applicable à un mois (historique : t.rents = [{from:'AAAA-MM',amount}], sinon t.rent) */
+function rentOf(t,m){const r=t.rents;if(!r||!r.length)return t.rent;let v=r[0].amount;for(const x of r){if(x.from<=m)v=x.amount;else break;}return v;}
+/* Montant « couvert » par mois : un paiement qui dépasse le loyer du mois est reporté sur les mois suivants */
+let COV={};
+function inval(){COV={};}
+function cover(t){
+  if(COV[t.id])return COV[t.id];
+  const direct={};let maxM=lastMonth(t);
+  const ob=openBefore(t),om=ob?openMap(t):{};
+  Object.keys(om).forEach(k=>{if(MOK.test(k)&&typeof om[k]==='number'){direct[k]=(direct[k]||0)+om[k];if(k>maxM&&isActiveIn(t,k))maxM=k;}});
+  db.payments.forEach(p=>{if(live(p)&&p.tenantId===t.id&&(!ob||p.date>=ob)){direct[p.month]=(direct[p.month]||0)+p.amount;if(p.month>maxM&&isActiveIn(t,p.month))maxM=p.month;}});
+  const res={};let carry=0;
+  for(let k=t.start,i=0;k&&k<=maxM&&i<1200;k=shiftMonth(k,1),i++){
+    const avail=(direct[k]||0)+carry;
+    if(!isActiveIn(t,k)){carry=0;continue;}
+    const c=Math.min(avail,rentOf(t,k));res[k]=c;carry=avail-c;
+  }
+  return COV[t.id]=res;
+}
+function paidFor(tid,m){const t=tById(tid);return t?(cover(t)[m]||0):0;}
+/* Clôture : les paiements antérieurs à t.opening.before sont remplacés par leurs totaux par mois */
+const openBefore=t=>t.opening&&typeof t.opening.before==='string'&&DOK.test(t.opening.before)?t.opening.before:'';
+const openMap=t=>(t.opening&&t.opening.bymonth&&typeof t.opening.bymonth==='object')?t.opening.bymonth:{};
+/* Jour limite de paiement : propre au locataire, sinon celui des Réglages (0 = aucun) */
+function dueOf(t){const d=Math.round(+t.dueDay)||0;if(d>=1&&d<=28)return d;const g=Math.round(+db.settings.dueDay)||0;return g>=1&&g<=28?g:0;}
+function isLate(t,k){const c=curMonth();if(k<c)return true;if(k>c)return false;const d=dueOf(t);return !d||new Date().getDate()>d;}
+function unpaidMonths(t,upTo,onlyLate){
+  const end=upTo&&upTo>lastMonth(t)&&isActiveIn(t,upTo)?upTo:lastMonth(t),c=cover(t),out=[];
+  for(let k=t.start,i=0;k&&k<=end&&i<1200;k=shiftMonth(k,1),i++){if(!isActiveIn(t,k))continue;if(onlyLate&&!isLate(t,k))continue;const rest=rentOf(t,k)-(c[k]||0);if(rest>0)out.push({m:k,rest});}
+  return out;
+}
+const lateRest=t=>unpaidMonths(t,null,true).reduce((a,x)=>a+x.rest,0);
+function shownStatus(t,m){const s=monthStatus(t,m);return s==='unpaid'&&!isLate(t,m)?'soon':s;}
+function monthStatus(t,m){if(!isActiveIn(t,m))return null;const p=paidFor(t.id,m);return p>=rentOf(t,m)?'paid':p>0?'part':'unpaid';}
+function stats(t){
+  let months=0,due=0;
+  for(let k=t.start,i=0;k&&k<=lastMonth(t)&&i<1200;k=shiftMonth(k,1),i++){months++;due+=rentOf(t,k);}
+  const ob=openBefore(t),paid=(ob?Object.keys(openMap(t)).reduce((a,k)=>a+(typeof openMap(t)[k]==='number'?openMap(t)[k]:0),0):0)+db.payments.reduce((a,p)=>a+(live(p)&&p.tenantId===t.id&&(!ob||p.date>=ob)?p.amount:0),0);
+  return{months,due,paid,balance:due-paid};
+}
+const expectedOf=m=>db.tenants.filter(t=>isActiveIn(t,m)).reduce((a,t)=>a+rentOf(t,m),0);
+const collectedOf=m=>db.tenants.reduce((a,t)=>a+(cover(t)[m]||0),0);
+const spentOf=m=>db.expenses.filter(e=>e.date.slice(0,7)===m).reduce((a,e)=>a+e.amount,0);
+const STL={paid:['Payé','b-paid'],part:['Partiel','b-part'],unpaid:['Impayé','b-unpaid'],soon:['À venir','b-t']};
+function badge(st){return st?`<span class="badge ${STL[st][1]}">${STL[st][0]}</span>`:'<span class="badge b-t">—</span>';}
+/* N° de reçu : préfixe A (admin) ou C (encaisseur) pour éviter tout doublon entre téléphones */
+function nextNo(y){
+  const pre=MODE==='local'?'':(isAdmin()?'A':'C');
+  const re=new RegExp('^R-'+y+'-'+(isAdmin()?'A?':'C')+'(\\d+)$');
+  let mx=0;db.payments.forEach(p=>{const m=re.exec(p.no||'');if(m)mx=Math.max(mx,+m[1]);});
+  dev.nos=dev.nos||{};const k=pre+y;mx=Math.max(mx,dev.nos[k]||0);dev.nos[k]=mx+1;saveDev();
+  return 'R-'+y+'-'+pre+String(mx+1).padStart(4,'0');
+}
+
+/* ================= Navigation ================= */
+let S={view:'home',param:null,month:curMonth(),filter:'all',q:'',ty:new Date().getFullYear(),ry:new Date().getFullYear()};
+const ADMIN_ONLY=['tform','expenses','reports','more'];
+function go(v,p,mode){
+  if(!isAdmin()&&ADMIN_ONLY.includes(v)){if(v!=='more')toast('Réservé à l\'administrateur.');v=v==='more'?'settings':'home';p=null;}
+  S.view=v;S.param=p==null?null:p;
+  if(mode!=='pop'){try{const st={v:S.view,p:S.param};if(mode==='r')history.replaceState(st,'');else history.pushState(st,'');}catch(e){}}
+  render();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',e=>{const st=e.state;if(!st||!st.v)return;if(MODE==='cloud'&&!ME.uid)return;go(st.v,st.p,'pop');});
+function navOf(v){let n=({home:'home',tenants:'tenants',tenant:'tenants',tform:'tenants',pay:'pay',receipt:'pay',expenses:'expenses',more:'more',reports:'more',settings:'more'})[v];if(!isAdmin()&&n==='more')n='settings';return n;}
+function renderNav(){
+  const items=isAdmin()?[['home','📊','Tableau',"go('home')"],['tenants','👥','Locataires',"go('tenants')"],['pay','💰','Paiement','payNew()'],['expenses','🧾','Dépenses',"go('expenses')"],['more','☰','Plus',"go('more')"]]
+                      :[['home','📊','Tableau',"go('home')"],['tenants','👥','Locataires',"go('tenants')"],['pay','💰','Encaisser','payNew()'],['settings','⚙️','Réglages',"go('settings')"]];
+  $('#nav').innerHTML=items.map(i=>`<button data-v="${i[0]}" onclick="${i[3]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
+  $('nav').style.display=(MODE==='cloud'&&!ME.uid)?'none':'';
+}
+function head(title,back){return `<div class="top">${back?`<button onclick="${back}">←</button>`:''}<h1>${esc(title)}</h1><span class="sync" id="sy"></span></div>`;}
+const MONTH_OK=(()=>{try{const i=document.createElement('input');i.type='month';return i.type==='month';}catch(e){return false;}})();
+function fixMonthInputs(){if(MONTH_OK)return;document.querySelectorAll('input[type=month]').forEach(i=>{i.type='text';i.placeholder='AAAA-MM';i.maxLength=7;i.setAttribute('inputmode','numeric');});}
+function render(){
+  inval();
+  if(MODE==='cloud'&&ME.uid&&!(R.tenants&&R.payments)){app.innerHTML=head(db.settings.owner||'Gestion Loyers')+'<div class="empty card">⏳ Chargement des données…</div>';updSync();return;}
+  const f={home,tenants:tenantsV,tenant:tenantV,tform:tformV,pay:payV,receipt:receiptV,expenses:expensesV,more:moreV,reports:reportsV,settings:settingsV}[S.view];
+  app.innerHTML=f();
+  const n=navOf(S.view);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===n));
+  fixMonthInputs();
+  updSync();
+}
+let pend={};
+function updSync(){
+  const e=$('#sy');if(!e)return;
+  if(MODE==='local'){e.style.display='none';return;}
+  const p=Object.values(pend).some(Boolean);
+  e.textContent=(!navigator.onLine?'⚠ hors ligne':p?'⟳ en attente':'✓ synchro')+' · '+(isAdmin()?'Admin':'Encaisseur');
+}
+window.addEventListener('online',updSync);window.addEventListener('offline',updSync);
+function onData(){
+  updSync();
+  const a=document.activeElement,typing=a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+  if(['tform','pay','expenses','settings'].includes(S.view)||typing)return;
+  render();
+}
+
+/* ================= Tableau de bord ================= */
+function chart(m){
+  const ms=[];for(let i=5;i>=0;i--)ms.push(shiftMonth(m,-i));
+  const d=ms.map(k=>({k,e:expectedOf(k),c:collectedOf(k)}));
+  const mx=Math.max(1,...d.map(x=>Math.max(x.e,x.c)));
+  const bars=d.map((x,i)=>{const X=i*50+8,he=x.e/mx*70,hc=x.c/mx*70;
+    return `<rect x="${X}" y="${86-he}" width="16" height="${he}" rx="2" fill="var(--bar)"/><rect x="${X+18}" y="${86-hc}" width="16" height="${hc}" rx="2" fill="var(--p)"/><text x="${X+17}" y="102" font-size="9" text-anchor="middle" fill="var(--mu)">${MONTHS[+x.k.slice(5)-1].slice(0,3)}</text>`;}).join('');
+  return `<svg viewBox="0 0 300 108" width="100%" role="img" aria-label="Attendu et encaissé sur 6 mois">${bars}</svg><div class="hint" style="margin-top:0"><span style="color:var(--mu)">▮</span> attendu &nbsp; <span style="color:var(--p)">▮</span> encaissé</div>`;
+}
+function home(){
+  const m=S.month,act=db.tenants.filter(t=>isActiveIn(t,m));
+  const rows=act.map(t=>({t,paid:paidFor(t.id,m),st:shownStatus(t,m)}));
+  const expected=expectedOf(m),collected=collectedOf(m),spent=spentOf(m);
+  const mine=db.payments.filter(p=>live(p)&&p.date.slice(0,7)===m&&p.createdBy===ME.uid).reduce((a,p)=>a+p.amount,0);
+  const remaining=rows.reduce((a,r)=>a+Math.max(0,rentOf(r.t,m)-r.paid),0);
+  const late=rows.filter(r=>r.st!=='paid');
+  const arrears=db.tenants.reduce((a,t)=>a+lateRest(t),0);
+  const pct=expected?Math.min(100,Math.round(collected/expected*100)):0;
+  const recent=[...vis()].sort(byDate).slice(0,5);
+  const former=db.tenants.filter(t=>!isCurrent(t)&&stats(t).balance>0);
+  const orphans=isAdmin()?db.payments.filter(p=>!tById(p.tenantId)):[];
+  const cancels=isAdmin()?db.payments.filter(p=>!live(p)&&p.cancelledAt&&Date.now()-Date.parse(p.cancelledAt)<30*864e5).sort((a,b)=>String(b.cancelledAt).localeCompare(String(a.cancelledAt))).slice(0,5):[];
+  const badN=isAdmin()?BADc.tenants+BADc.payments+BADc.expenses:0;
+  const extraCards=
+   (badN?`<div class="card warn"><b>⚠ ${badN} enregistrement(s) invalide(s) ignoré(s)</b><div class="hint" style="color:inherit">Des données mal formées reçues du cloud ne sont pas affichées.</div></div>`:'')+
+   (orphans.length?`<div class="card warn"><b>⚠ ${orphans.length} paiement(s) sans locataire</b><div class="hint" style="color:inherit">Touchez pour ouvrir et supprimer si nécessaire.</div>${orphans.slice(0,5).map(p=>`<div class="row" onclick="go('receipt','${p.id}')"><div class="g"><b>${money(p.amount)}</b><small>${esc(p.no)} · ${fmtDate(p.date)}</small></div>›</div>`).join('')}</div>`:'')+
+   (cancels.length?`<div class="card"><h2>Annulations récentes (30 jours)</h2>${cancels.map(p=>{const t=tById(p.tenantId);return `<div class="row" onclick="go('receipt','${p.id}')"><div class="g"><b>${esc(t?t.name:'—')} · ${money(p.amount)}</b><small>${fmtDate((p.cancelledAt||'').slice(0,10))} · par ${p.cancelledByRole==='collector'?"l'encaisseur":"l'admin"}${p.cancelReason?' · '+esc(p.cancelReason):''}</small></div>›</div>`;}).join('')}</div>`:'')+
+   (former.length?`<div class="card"><h2>Anciens locataires avec dette (${former.length})</h2>${former.map(t=>`<div class="row" onclick="go('tenant','${t.id}')"><div class="g"><b>${esc(t.name)}</b><small>${typeLabel(t)} ${esc(t.unit)} · parti</small></div><b style="color:var(--bad)">${money(stats(t).balance)}</b></div>`).join('')}</div>`:'');
+  const needBackup=isAdmin()&&db.tenants.length&&Date.now()-dev.lastBackup>30*864e5;
+  const extra=isAdmin()?`<div class="kpi"><small>Dépenses du mois</small><b>${money(spent)}</b></div>
+    <div class="kpi ${collected-spent>=0?'ok':'bad'}"><small>Résultat net</small><b>${money(collected-spent)}</b></div>`
+    :`<div class="kpi"><small>Mes encaissements</small><b>${money(mine)}</b></div><div class="kpi"><small>Locataires à jour</small><b>${rows.length-late.length} / ${rows.length}</b></div>`;
+  return head(db.settings.owner||'Gestion Loyers')+
+  (needBackup?`<div class="card warn"><b>💾 Pensez à sauvegarder vos données</b>${MODE==='cloud'?'<div class="hint" style="color:inherit">Le service gratuit ne fait pas de sauvegarde automatique : une suppression définitive est irréversible.</div>':''}<div class="hint" style="color:inherit">Dernière sauvegarde : ${dev.lastBackup?fmtDate(new Date(dev.lastBackup).toISOString().slice(0,10)):'jamais'}.</div><div class="btns"><button class="btn sm" onclick="exportData()">Sauvegarder maintenant</button></div></div>`:'')+`
+  <div class="mnav"><button onclick="S.month=shiftMonth(S.month,-1);render()">‹</button><b onclick="S.month=curMonth();render()">${monthLabel(m)}</b><button onclick="S.month=shiftMonth(S.month,1);render()">›</button></div>
+  <div class="grid">
+    <div class="kpi p"><small>Loyers attendus</small><b>${money(expected)}</b></div>
+    <div class="kpi ok"><small>Encaissé</small><b>${money(collected)}</b></div>
+    <div class="kpi bad"><small>Reste du mois</small><b>${money(remaining)}</b></div>
+    <div class="kpi bad"><small>Arriérés cumulés</small><b>${money(arrears)}</b></div>
+    ${extra}
+  </div>
+  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><span>Taux d'encaissement</span><b>${pct} %</b></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <small style="color:var(--mu)">${rows.length-late.length} / ${rows.length} locataire(s) à jour</small></div>
+  <div class="card"><h2>6 derniers mois</h2>${chart(m)}</div>
+  ${extraCards}
+  <div class="card"><h2>À encaisser (${late.length})</h2>
+  ${late.length?late.map(r=>`<div class="row"><div class="g"><b>${esc(r.t.name)}</b><small>${typeLabel(r.t)} ${esc(r.t.unit)} · reste ${money(rentOf(r.t,m)-r.paid)}</small></div>${badge(r.st)}<button class="btn sm wa" onclick="remind('${r.t.id}','${m}')" title="Relancer">💬</button><button class="btn sm" onclick="payFor('${r.t.id}','${m}')">Encaisser</button></div>`).join(''):`<div class="empty">${rows.length?'🎉 Tout est payé pour ce mois':(isAdmin()?'Aucun locataire pour ce mois.<br><br><button class="btn sm" onclick="go(\'tform\')">Ajouter un locataire</button>':'Aucun locataire pour ce mois.')}</div>`}
+  </div>
+  <div class="card"><h2>Derniers paiements</h2>
+  ${recent.length?recent.map(p=>{const t=tById(p.tenantId);return `<div class="row" onclick="go('receipt','${p.id}')"><div class="g"><b>${esc(t?t.name:'—')}</b><small>${monthLabel(p.month)} · ${fmtDate(p.date)}${MODE==='cloud'?' · '+byLabel(p):''}</small></div><b>${money(p.amount)}</b></div>`;}).join(''):'<div class="empty">Aucun paiement enregistré.</div>'}
+  </div>`;
+}
+
+/* ================= Locataires ================= */
+function tenantsV(){
+  const chips=[['all','Actuels'],['logement','Logements'],['magasin','Magasins'],['late','En retard'],['former','Anciens']];
+  return head('Locataires')+`
+  <input type="search" placeholder="🔍 Rechercher un nom, un numéro…" value="${esc(S.q)}" oninput="S.q=this.value;$('#tlist').innerHTML=tenantList()">
+  <div class="chips">${chips.map(c=>`<button class="chip ${S.filter===c[0]?'on':''}" onclick="S.filter='${c[0]}';render()">${c[1]}</button>`).join('')}</div>
+  <div class="card" id="tlist">${tenantList()}</div>
+  ${isAdmin()?`<button class="btn" onclick="go('tform')">➕ Ajouter un locataire</button>`:''}`;
+}
+function tenantList(){
+  const q=S.q.trim().toLowerCase(),m=curMonth();
+  const l=db.tenants.filter(t=>{
+    if(q&&!(t.name+' '+t.unit+' '+t.phone).toLowerCase().includes(q))return false;
+    if(S.filter==='former')return !isCurrent(t);
+    if(!isCurrent(t))return false;
+    if(S.filter==='logement'||S.filter==='magasin')return t.type===S.filter;
+    if(S.filter==='late')return lateRest(t)>0;
+    return true;}).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!l.length)return '<div class="empty">Aucun locataire.</div>';
+  return l.map(t=>{const s=stats(t),lt=lateRest(t);return `<div class="row" onclick="go('tenant','${t.id}')"><div class="g"><b>${esc(t.name)}</b><small>${typeLabel(t)} ${esc(t.unit)} · ${money(rentOf(t,curMonth()))}/mois</small></div><div style="text-align:right">${badge(shownStatus(t,m))}<div style="font-size:12px;color:${lt>0?'var(--bad)':s.balance>0?'var(--mu)':'var(--ok)'}">${lt>0?'En retard '+money(lt):s.balance>0?'À payer '+money(s.balance):s.balance<0?'Avance '+money(-s.balance):'À jour'}</div></div></div>`;}).join('');
+}
+function payRow(p){
+  const x=!live(p);
+  const who=p.cancelledByRole==='collector'?"l'encaisseur":"l'admin";
+  return `<div class="row" style="${x?'opacity:.65':''}"><div class="g" onclick="go('receipt','${p.id}')"><b style="${x?'text-decoration:line-through':''}">${money(p.amount)}</b><small>${monthLabel(p.month)} · ${fmtDate(p.date)} · ${esc(p.no)}${MODE==='cloud'?' · '+byLabel(p):''}${x?' · <b style="color:var(--bad)">ANNULÉ</b> le '+fmtDate((p.cancelledAt||'').slice(0,10))+(MODE==='cloud'?' par '+who:'')+(p.cancelReason?' · motif : '+esc(p.cancelReason):''):''}</small></div><button class="btn sm sec" onclick="go('receipt','${p.id}')">🧾</button>${isAdmin()&&!x?`<button class="btn sm sec" onclick="payEdit('${p.id}')">✏️</button>`:''}${canCancel(p)?`<button class="btn sm red" onclick="cancelPay('${p.id}')">⛔</button>`:''}${isAdmin()&&x?`<button class="btn sm sec" onclick="restorePay('${p.id}')">↩</button>`:''}</div>`;
+}
+function tenantV(){
+  const t=tById(S.param);if(!t)return head('Locataire',"go('tenants')")+'<div class="empty">Introuvable.</div>';
+  const s=stats(t),pays=vis().filter(p=>p.tenantId===t.id).sort(byDate),y=S.ty;
+  const cells=Array.from({length:12},(_,i)=>{const k=y+'-'+pad(i+1),st0=monthStatus(t,k),st=st0==='unpaid'&&!isLate(t,k)?'soon':st0;return `<div class="mc ${st||''}" ${st?`onclick="payFor('${t.id}','${k}')"`:''} style="${st?'':'opacity:.4'}">${MONTHS[i].slice(0,4)}.<br><b>${st==='paid'?'✔':st==='part'?'½':st==='soon'?'○':st?'✖':'·'}</b></div>`;}).join('');
+  return head(t.name,"go('tenants')")+`
+  <div class="card">
+    <div style="display:flex;justify-content:space-between"><span>${typeLabel(t)} <b>${esc(t.unit)}</b></span>${isCurrent(t)?badge(shownStatus(t,curMonth())):'<span class="badge b-t">Parti</span>'}</div>
+    <p style="margin:8px 0 0">📞 ${esc(t.phone)||'<i>numéro non renseigné</i>'}<br>💵 Loyer : <b>${money(rentOf(t,curMonth()))}</b>/mois${dueOf(t)?'<br>⏰ À payer avant le '+dueOf(t)+' du mois':''}${t.rents&&t.rents.length>1?'<br><small style="color:var(--mu)">Historique : '+t.rents.map(x=>monthLabel(x.from)+' → '+money(x.amount)).join(' · ')+'</small>':''}<br>📅 Depuis : ${monthLabel(t.start)}${t.end?`<br>🚪 Départ : ${monthLabel(t.end)}`:''}${isAdmin()&&t.deposit?`<br>🔐 Caution : ${money(t.deposit)}`:''}${isAdmin()&&t.note?`<br>📝 ${esc(t.note)}`:''}</p>
+    <div class="btns"><button class="btn" onclick="payFor('${t.id}')">💰 Encaisser</button>${isAdmin()?`<button class="btn sec" onclick="go('tform','${t.id}')">✏️ Modifier</button>`:''}</div>
+    <div class="btns">${t.phone&&unpaidMonths(t,null,true).length?`<button class="btn wa" onclick="remind('${t.id}')">💬 Relancer</button>`:''}${t.phone?`<button class="btn sec" onclick="callTenant('${t.id}')">📞 Appeler</button>`:''}</div>
+  </div>
+  <div class="grid">
+    <div class="kpi"><small>Total dû à ce jour</small><b>${money(s.due)}</b></div>
+    <div class="kpi ok"><small>Total payé</small><b>${money(s.paid)}</b></div>
+  </div>
+  <div class="kpi ${s.balance>0?'bad':'ok'}" style="margin:10px 0 12px"><small>${s.balance>0?'Reste à payer (arriéré)':s.balance<0?'Avance versée':'Situation'}</small><b>${s.balance===0?'À jour ✔':money(Math.abs(s.balance))}</b></div>
+  <div class="card"><h2>Calendrier des loyers</h2>
+    <div class="mnav"><button onclick="S.ty--;render()">‹</button><b>${y}</b><button onclick="S.ty++;render()">›</button></div>
+    <div class="mgrid">${cells}</div><div class="hint">✔ payé · ½ partiel · ○ à venir · ✖ impayé. Touchez un mois pour encaisser.</div></div>
+  <div class="card"><h2>Historique des paiements</h2>${openBefore(t)?'<div class="hint" style="margin:-4px 0 8px">📦 Les reçus d\'avant le '+fmtDate(openBefore(t))+' sont archivés (les totaux sont conservés).</div>':''}
+  ${pays.length?pays.map(payRow).join(''):'<div class="empty">Aucun paiement.</div>'}
+  </div>`;
+}
+function tformV(){
+  const t=S.param?tById(S.param):null,v=t||{name:'',phone:'',type:'logement',unit:'',rent:'',start:curMonth(),end:'',deposit:'',note:''};
+  return head(t?'Modifier le locataire':'Nouveau locataire',t?`go('tenant','${t.id}')`:"go('tenants')")+`
+  <div class="card">
+  <label>Nom complet *</label><input id="f_name" value="${esc(v.name)}" autocomplete="off">
+  <label>Téléphone WhatsApp (ex : 70 12 34 56)</label><input id="f_phone" type="tel" value="${esc(v.phone)}">
+  <label>Type de bien</label><select id="f_type"><option value="logement" ${v.type==='logement'?'selected':''}>Logement</option><option value="magasin" ${v.type==='magasin'?'selected':''}>Magasin</option></select>
+  <label>Désignation / numéro (ex : Chambre 3, Boutique A) *</label><input id="f_unit" value="${esc(v.unit)}">
+  <label>Loyer mensuel (${esc(db.settings.currency)}) *</label><input id="f_rent" type="number" inputmode="numeric" min="0" value="${esc(v.rent)}">
+  ${t?`<label>Si le loyer change : nouveau loyer valable à partir du mois</label><input id="f_rfrom" type="month" value="${curMonth()}"><div class="hint">Les mois déjà passés gardent l'ancien loyer. Pour corriger une erreur depuis le début, choisissez le mois de début de location.</div>`:''}
+  <label>Caution versée (facultatif)</label><input id="f_dep" type="number" inputmode="numeric" min="0" value="${esc(v.deposit||'')}">
+  <label>Début de la location *</label><input id="f_start" type="month" value="${esc(v.start)}">
+  <label>Fin de la location (laisser vide si toujours en place)</label><input id="f_end" type="month" value="${esc(v.end)}">
+  <label>Jour limite de paiement chaque mois (1 à 28, facultatif)</label><input id="f_due" type="number" inputmode="numeric" min="1" max="28" value="${esc(v.dueDay||'')}">
+  <div class="hint">Avant ce jour, le loyer du mois est « à venir » et ne compte pas en retard. Vide = valeur des Réglages.</div>
+  <label>Note (facultatif)</label><textarea id="f_note" rows="2">${esc(v.note)}</textarea>
+  <div class="btns"><button class="btn" onclick="saveTenant('${t?t.id:''}')">💾 Enregistrer</button></div>
+  ${t?`<div class="btns"><button class="btn red" onclick="delTenant('${t.id}')">Supprimer ce locataire</button></div>`:''}
+  </div>`;
+}
+function saveTenant(id){
+  if(!isAdmin())return;
+  const g=i=>$('#'+i).value.trim();
+  const d={name:g('f_name'),phone:g('f_phone'),type:g('f_type'),unit:g('f_unit'),rent:Math.round(+g('f_rent')),deposit:Math.round(+g('f_dep'))||0,start:g('f_start'),end:g('f_end'),note:g('f_note'),dueDay:Math.round(+g('f_due'))||0};
+  if(!d.name||!d.unit||!(d.rent>0)||!d.start){toast('Remplissez nom, bien, loyer et début.');return;}
+  if(!MOK.test(d.start)||(d.end&&!MOK.test(d.end))){toast('Le début et la fin doivent être au format AAAA-MM.');return;}
+  if(d.end&&d.end<d.start){toast('La fin ne peut pas précéder le début.');return;}
+  if(d.dueDay<0||d.dueDay>28){toast('Le jour limite doit être entre 1 et 28.');return;}
+  const clash=db.tenants.find(x=>x.id!==id&&x.type===d.type&&str(x.unit).trim().toLowerCase()===d.unit.toLowerCase()&&d.start<=(x.end||'9999-12')&&x.start<=(d.end||'9999-12'));
+  if(clash&&!confirm('Le bien « '+d.unit+' » est déjà occupé par '+clash.name+' sur cette période. Enregistrer quand même ?'))return;
+  if(id){
+    const t=tById(id),old=t.rent,rf=$('#f_rfrom');
+    if(d.rent!==old){
+      const rfrom=rf&&rf.value?rf.value:curMonth();
+      if(!MOK.test(rfrom)){toast('Indiquez le mois à partir duquel le nouveau loyer s\'applique (AAAA-MM).');return;}
+      const from=rfrom<d.start?d.start:rfrom;
+      t.rents=(t.rents&&t.rents.length?t.rents:[{from:t.start,amount:old}]).filter(x=>x.from!==from).concat([{from,amount:d.rent}]);
+    }
+    Object.assign(t,d);
+    if(t.rents&&t.rents.length){
+      const mp={};t.rents.map(x=>({from:x.from<t.start?t.start:x.from,amount:x.amount})).sort((a,b)=>a.from.localeCompare(b.from)).forEach(x=>{mp[x.from]=x.amount;});
+      t.rents=Object.keys(mp).sort().map(k=>({from:k,amount:mp[k]}));
+      if(t.rents[0].from>t.start)t.rents.unshift({from:t.start,amount:t.rents[0].amount});
+      t.rent=t.rents[t.rents.length-1].amount;
+    }
+  }else{id=uid();db.tenants.push(Object.assign({id,createdAt:Date.now()},d));}
+  fx.set('tenants',tById(id));toast('Locataire enregistré ✔');go('tenant',id,'r');
+}
+function delTenant(id){
+  if(!isAdmin())return;const t=tById(id);
+  if(db.payments.some(p=>p.tenantId===id)){alert('Ce locataire a des paiements enregistrés : il ne peut pas être supprimé (les comptes et les reçus seraient faussés).\n\nIndiquez plutôt sa date de départ dans « Fin de la location ». Pour le supprimer quand même, supprimez d\'abord ses paiements (Annuler puis Supprimer définitivement).');return;}
+  if(!confirm('Supprimer '+t.name+' ?'))return;
+  removeDocs('Locataire supprimé',[['tenants',t]]);
+  go('tenants');
+}
+function cancelPay(id){
+  const p=pById(id);if(!p||!canCancel(p))return;
+  const why=(prompt('Annuler cet encaissement ? Le reçu sera marqué ANNULÉ et le montant ne sera plus compté.\n\nMotif de l\'annulation (obligatoire) :','')||'').trim();
+  if(why.length<3){toast('Annulation abandonnée : un motif est obligatoire.');return;}
+  Object.assign(p,{status:'cancelled',cancelledAt:new Date().toISOString(),cancelledBy:ME.uid||'local',cancelledByRole:isAdmin()?'admin':'collector',cancelReason:why.slice(0,200)});
+  fx.set('payments',p);
+  if(isAdmin())toast('Encaissement annulé','Rétablir',()=>restorePay(id));else toast('Encaissement annulé ✔');
+  render();
+}
+function restorePay(id){
+  if(!isAdmin())return;const p=pById(id);if(!p)return;
+  ['status','cancelledAt','cancelledBy','cancelledByRole','cancelReason'].forEach(k=>delete p[k]);
+  fx.set('payments',p);toast('Encaissement rétabli ✔');render();
+}
+function purgePay(id){
+  if(!isAdmin())return;const p=pById(id);if(!p)return;
+  if(!confirm('Supprimer définitivement ce paiement et son reçu ? Cette action est irréversible.'))return;
+  removeDocs('Supprimé définitivement',[['payments',p]]);S.view==='receipt'?(tById(p.tenantId)?go('tenant',p.tenantId,'r'):go('home',null,'r')):render();
+}
+
+/* ================= Paiements ================= */
+let payPre=null;
+function payFor(tid,m){payPre={tid,m:m||curMonth()};go('pay');}
+function payNew(){payPre=null;go('pay');}
+function payEdit(id){if(!isAdmin())return;const p=pById(id);payPre={tid:p.tenantId,m:p.month,edit:id};go('pay');}
+function payV(){
+  if(!db.tenants.length)return head('Paiement')+`<div class="empty card">${isAdmin()?'Ajoutez d\'abord un locataire.<br><br><button class="btn" onclick="go(\'tform\')">➕ Ajouter un locataire</button>':'Aucun locataire pour le moment.'}</div>`;
+  const cur=db.tenants.filter(isCurrent);const list=cur.length?cur:db.tenants;
+  const pre=payPre||{tid:list[0].id,m:curMonth()};payPre=null;
+  const ed=pre.edit&&isAdmin()?pById(pre.edit):null;
+  const recent=[...vis()].sort(byDate).slice(0,8);
+  setTimeout(()=>payDefaults(!!ed),0);
+  const all=[...db.tenants].sort((a,b)=>a.name.localeCompare(b.name));
+  return head(ed?'Modifier le paiement':'Enregistrer un paiement')+`
+  <div class="card">
+  <label>Locataire</label><select id="p_t" ${ed?'disabled':''} onchange="payDefaults()">${all.map(t=>`<option value="${t.id}" ${t.id===pre.tid?'selected':''}>${esc(t.name)} — ${esc(t.unit)}${isCurrent(t)?'':' (parti)'}</option>`).join('')}</select>
+  <label>Mois réglé</label><input id="p_m" type="month" value="${pre.m}" onchange="payDefaults()">
+  <label>Montant reçu (${esc(db.settings.currency)})</label><input id="p_a" oninput="payDefaults(true)" type="number" inputmode="numeric" min="1" value="${ed?ed.amount:''}">
+  <div class="hint" id="p_h"></div>
+  <label>Date du paiement</label><input id="p_d" type="date" value="${ed?ed.date:todayISO()}">
+  <label>Mode de paiement</label><select id="p_mode">${['Espèces','Mobile Money','Virement','Chèque'].map(x=>`<option ${ed&&ed.method===x?'selected':''}>${x}</option>`).join('')}</select>
+  <label>Remarque (facultatif)</label><input id="p_n" value="${ed?esc(ed.note):''}">
+  <div class="btns"><button class="btn" onclick="savePay('${ed?ed.id:''}')">✔ ${ed?'Enregistrer les modifications':'Enregistrer et créer le reçu'}</button></div>
+  </div>
+  ${ed?'':`<div class="card"><h2>Derniers paiements</h2>${recent.length?recent.map(p=>{const t=tById(p.tenantId);return `<div class="row" onclick="go('receipt','${p.id}')"><div class="g"><b>${esc(t?t.name:'—')}</b><small>${monthLabel(p.month)} · ${fmtDate(p.date)}</small></div><b>${money(p.amount)}</b><span>🧾</span></div>`;}).join(''):'<div class="empty">Aucun paiement.</div>'}</div>`}`;
+}
+function payDefaults(keepAmount){
+  const sel=$('#p_t');const t=tById(sel&&sel.value);if(!t)return;const m=$('#p_m').value||curMonth();
+  const rent=rentOf(t,m),paid=paidFor(t.id,m),rest=Math.max(0,rent-paid);
+  if(!keepAmount)$('#p_a').value=rest||rent;
+  const a=Math.round(+$('#p_a').value)||0;
+  $('#p_h').textContent='Loyer : '+money(rent)+' · déjà payé pour '+monthLabel(m)+' : '+money(paid)+' · reste : '+money(rest)+(!$('#p_t').disabled&&a>rest?' · ⚠ excédent de '+money(a-rest)+' : reporté sur les mois suivants':'');
+}
+function savePay(editId){
+  const t=tById($('#p_t').value),amount=Math.round(+$('#p_a').value),m=$('#p_m').value,d=$('#p_d').value;
+  if(!t||!(amount>0)||!MOK.test(m)||!DOK.test(d)){toast('Vérifiez le montant, le mois (AAAA-MM) et la date (AAAA-MM-JJ).');return;}
+  const lim=[openBefore(t),db.settings.closedBefore||''].sort().pop();
+  if(lim&&d<lim){toast('Date antérieure à la clôture du '+fmtDate(lim)+' : saisie impossible (annulez la clôture dans les Réglages pour corriger l\'ancien historique).');return;}
+  if(editId){
+    if(!isAdmin())return;
+    const p=pById(editId);Object.assign(p,{month:m,amount,date:d,method:$('#p_mode').value,note:$('#p_n').value.trim()});
+    p.editedAt=new Date().toISOString();p.editedBy=ME.uid||'local';p.balanceAfter=stats(t).balance;fx.set('payments',p);toast('Paiement modifié ✔');go('receipt',p.id,'r');return;
+  }
+  if(db.payments.some(x=>live(x)&&x.tenantId===t.id&&x.month===m&&x.amount===amount&&x.date===d)&&!confirm('Un paiement identique (même locataire, mois, montant et date) existe déjà. Enregistrer quand même ?'))return;
+  const p={id:uid(),no:nextNo(d.slice(0,4)),tenantId:t.id,month:m,amount,date:d,method:$('#p_mode').value,note:$('#p_n').value.trim(),createdAt:Date.now(),balanceAfter:0,
+    by:isAdmin()?'admin':'collector',createdBy:ME.uid||'local'};
+  db.payments.push(p);p.balanceAfter=stats(t).balance;fx.set('payments',p);toast('Paiement enregistré ✔');go('receipt',p.id,'r');
+}
+
+/* ================= Reçu & WhatsApp ================= */
+function receiptV(){
+  const p=pById(S.param),t=p&&tById(p.tenantId);
+  if(p&&!t)return head('Reçu orphelin',"go('home')")+`<div class="card warn"><b>Locataire introuvable</b><div class="hint" style="color:inherit">Ce paiement de ${money(p.amount)} (${esc(p.no)}) n'est rattaché à aucun locataire.</div></div>`+(isAdmin()?`<div class="btns"><button class="btn red" onclick="purgePay('${p.id}')">🗑 Supprimer définitivement</button></div>`:'');
+  if(!p)return head('Reçu',"go('pay')")+'<div class="empty">Reçu introuvable.</div>';
+  const s=db.settings;
+  return head('Reçu '+p.no,"go('tenant','"+t.id+"')")+`
+  <div class="paper"><div class="hd" ${!live(p)?'style="background:var(--bad)"':''}><h2>${live(p)?'REÇU DE PAIEMENT':'REÇU ANNULÉ'}</h2><small>N° ${esc(p.no)}${s.owner?' · '+esc(s.owner):''}</small></div>
+  <div class="bd">
+   <div class="ln"><span>Date</span><b>${fmtDate(p.date)}</b></div>
+   <div class="ln"><span>Reçu de</span><b>${esc(t.name)}</b></div>
+   <div class="ln"><span>Bien loué</span><b>${typeLabel(t)} ${esc(t.unit)}</b></div>
+   <div class="ln"><span>Période réglée</span><b>${monthLabel(p.month)}</b></div>
+   <div class="ln"><span>Mode de paiement</span><b>${esc(p.method)}</b></div>
+   ${p.note?`<div class="ln"><span>Remarque</span><b>${esc(p.note)}</b></div>`:''}
+   <div class="amt"><small>MONTANT REÇU</small><b>${money(p.amount)}</b></div>
+   <div class="ln" style="border:0"><span>${p.balanceAfter>0?'Reste à payer (arriéré)':p.balanceAfter<0?'Avance':'Situation'}</span><b style="color:${p.balanceAfter>0?'var(--bad)':'var(--ok)'}">${p.balanceAfter===0?'À jour ✔':money(Math.abs(p.balanceAfter))}</b></div>
+   <div class="ft">${esc(s.footer)}${s.phone?'<br>'+esc(s.phone):''}${s.address?'<br>'+esc(s.address):''}</div>
+  </div></div>
+  ${live(p)?`<div class="btns"><button class="btn wa" onclick="sendWA('${p.id}')">💬 Envoyer sur WhatsApp</button><button class="btn" onclick="sharePdf('${p.id}')">📄 Partager le PDF</button></div>`:`<div class="card warn"><b>⛔ Encaissement annulé</b> le ${fmtDate((p.cancelledAt||'').slice(0,10))}${MODE==='cloud'?' par '+(p.cancelledByRole==='collector'?"l'encaisseur":"l'admin"):''}. Ce montant n'est plus compté dans les loyers.${p.cancelReason?'<br>Motif : '+esc(p.cancelReason):''}</div>`}
+  <div class="btns"><button class="btn sec" onclick="downloadPdf('${p.id}')">⬇️ PDF</button><button class="btn sec" onclick="window.print()">🖨 Imprimer</button>${isAdmin()&&live(p)?`<button class="btn sec" onclick="payEdit('${p.id}')">✏️ Modifier</button>`:''}${canCancel(p)?`<button class="btn red" onclick="cancelPay('${p.id}')">⛔ Annuler l'encaissement</button>`:''}${isAdmin()&&!live(p)?`<button class="btn sec" onclick="restorePay('${p.id}')">↩ Rétablir</button><button class="btn red" onclick="purgePay('${p.id}')">🗑 Supprimer définitivement</button>`:''}</div>
+  ${isAdmin()&&p.editedAt?`<p class="hint">Paiement modifié le ${fmtDate(String(p.editedAt).slice(0,10))}.</p>`:''}
+  <p class="hint">« Envoyer sur WhatsApp » ouvre la conversation avec ${esc(t.phone||'le numéro du locataire (à renseigner)')}. « Partager le PDF » permet de joindre le fichier dans WhatsApp.</p>`;
+}
+function waNumber(raw){
+  const cc=(db.settings.cc||'').replace(/\D/g,'');let r=String(raw||'').trim();
+  if(!r)return '';let d=r.replace(/\D/g,'');
+  if(r.startsWith('+'))return d;
+  if(d.startsWith('00'))return d.slice(2);
+  if(cc&&d.startsWith(cc)&&d.length>=cc.length+7)return d;
+  return cc+d.replace(/^0+/,'');
+}
+function receiptMsg(p,t){
+  const s=db.settings;
+  return `*REÇU DE PAIEMENT* N° ${p.no}\n\nBonjour ${t.name},\nNous accusons réception de *${money(p.amount)}* pour le loyer de ${monthLabel(p.month)} (${typeLabel(t)} ${t.unit}).\n\n📅 Date : ${fmtDate(p.date)}\n💳 Mode : ${p.method}\n`+
+   (p.balanceAfter>0?`⚠️ Reste à payer : ${money(p.balanceAfter)}\n`:p.balanceAfter<0?`✅ Avance : ${money(-p.balanceAfter)}\n`:`✅ Votre compte est à jour\n`)+
+   `\n${s.footer}${s.owner?'\n— '+s.owner:''}${s.phone?'\n'+s.phone:''}`;
+}
+function openWA(t,msg){const n=waNumber(t.phone);if(!n){toast(isAdmin()?'Ajoutez le numéro WhatsApp du locataire.':'Numéro WhatsApp non renseigné.');if(isAdmin())go('tform',t.id);return;}const u='https://wa.me/'+n+'?text='+encodeURIComponent(msg);const w=window.open(u,'_blank');if(!w)location.href=u;}
+function callTenant(id){const t=tById(id);if(t&&t.phone)location.href='tel:+'+waNumber(t.phone);}
+function sendWA(id){const p=pById(id);openWA(tById(p.tenantId),receiptMsg(p,tById(p.tenantId)));}
+function remind(tid,m){
+  const t=tById(tid);if(!t)return;
+  const s=db.settings,list=unpaidMonths(t,m,true);
+  if(m&&isActiveIn(t,m)&&!list.some(x=>x.m===m)){const r=rentOf(t,m)-paidFor(t.id,m);if(r>0){list.push({m,rest:r});list.sort((a,b)=>a.m.localeCompare(b.m));}}
+  if(!list.length){toast(t.name+' est à jour : aucune relance nécessaire.');return;}
+  const total=list.reduce((a,x)=>a+x.rest,0);
+  const lines=list.map(x=>'• '+monthLabel(x.m)+' : '+money(x.rest)).join('\n');
+  const msg=`Bonjour ${t.name},\n\nSauf erreur de notre part, il reste à régler pour ${typeLabel(t)} ${t.unit} :\n${lines}\n\nTotal à régler : *${money(total)}*\n\nMerci de bien vouloir régulariser dès que possible.${s.owner?'\n— '+s.owner:''}${s.phone?'\n'+s.phone:''}`;
+  openWA(t,msg);
+}
+
+/* ================= PDF sans bibliothèque ================= */
+const L1={'’':"'",'‘':"'",'“':'"','”':'"','–':'-','—':'-','…':'...','€':'\x80','œ':'\x9c','Œ':'\x8c','✔':'v'};
+function l1(s){return String(s).replace(/[  ]/g,' ').replace(/[^\x00-\xff]/g,c=>L1[c]||'?');}
+function pe(s){return l1(s).replace(/[\\()]/g,m=>'\\'+m);}
+function buildPdf(draw){
+  let s='';
+  const c={
+    rect(x,y,w,h,rgb){s+=`${rgb.join(' ')} rg ${x} ${y} ${w} ${h} re f\n`;},
+    line(x1,y1,x2,y2,rgb,w){s+=`${(rgb||[.85,.88,.9]).join(' ')} RG ${w||0.8} w ${x1} ${y1} m ${x2} ${y2} l S\n`;},
+    text(x,y,size,str,o){o=o||{};s+=`BT ${(o.color||[0,0,0]).join(' ')} rg /${o.bold?'F2':'F1'} ${size} Tf ${x} ${y} Td (${pe(str)}) Tj ET\n`;}
+  };
+  draw(c);
+  const ob=[];
+  ob[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  ob[2]='<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  ob[3]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>';
+  ob[4]=`<< /Length ${s.length} >>\nstream\n${s}endstream`;
+  ob[5]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  ob[6]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  let out='%PDF-1.4\n';const off=[];
+  for(let i=1;i<=6;i++){off[i]=out.length;out+=`${i} 0 obj\n${ob[i]}\nendobj\n`;}
+  const x=out.length;
+  out+='xref\n0 7\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;
+  return u;
+}
+function receiptPdf(p,t){
+  const s=db.settings,TEAL=[.059,.463,.431],GRAY=[.4,.45,.5],cut=(x,n)=>{x=String(x);return x.length>n?x.slice(0,n-1)+'…':x;};
+  return buildPdf(c=>{
+    c.rect(0,742,595,100,TEAL);
+    c.text(40,800,26,'REÇU DE PAIEMENT',{bold:1,color:[1,1,1]});
+    c.text(40,776,12,cut(s.owner||'Gestion Loyers',60),{color:[1,1,1]});
+    c.text(40,756,11,'N° '+p.no,{color:[1,1,1],bold:1});
+    if(!live(p))c.text(395,800,24,'ANNULE',{bold:1,color:[1,.75,.75]});
+    const rows=[['Date de paiement',fmtDate(p.date)],['Reçu de',cut(t.name,42)],['Bien loué',cut(typeLabel(t)+' '+t.unit,42)],['Période réglée',monthLabel(p.month)],['Mode de paiement',p.method]];
+    if(p.note)rows.push(['Remarque',cut(p.note,50)]);
+    let y=700;
+    rows.forEach(r=>{c.text(40,y,10,r[0].toUpperCase(),{color:GRAY});c.text(40,y-18,14,r[1],{bold:1});c.line(40,y-30,555,y-30);y-=52;});
+    c.rect(40,y-52,515,64,[.8,.984,.945]);
+    c.text(56,y-8,10,'MONTANT REÇU',{color:[.067,.369,.349],bold:1});
+    c.text(56,y-38,26,money(p.amount),{bold:1,color:[.067,.369,.349]});
+    y-=84;
+    const lbl=p.balanceAfter>0?'Reste à payer (arriéré)':p.balanceAfter<0?'Avance versée':'Situation du compte';
+    c.text(40,y,10,lbl.toUpperCase(),{color:GRAY});
+    c.text(40,y-20,15,p.balanceAfter===0?'À jour':money(Math.abs(p.balanceAfter)),{bold:1,color:p.balanceAfter>0?[.78,.1,.1]:[.08,.55,.2]});
+    c.line(360,170,555,170,[.3,.3,.3],0.8);
+    c.text(395,155,10,'Signature du bailleur',{color:GRAY});
+    c.line(40,100,555,100);
+    let fy=84;
+    [s.footer,s.phone,s.address].filter(Boolean).forEach(x=>{c.text(40,fy,10,cut(x,90),{color:GRAY});fy-=15;});
+    c.text(40,24,8,'Document généré par Gestion Loyers',{color:[.65,.7,.75]});
+  });
+}
+function pdfFile(id){const p=pById(id),t=tById(p.tenantId);const name='Recu-'+p.no+'-'+t.name.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'_')+'.pdf';return {p,t,name,blob:new Blob([receiptPdf(p,t)],{type:'application/pdf'})};}
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function downloadPdf(id){const f=pdfFile(id);dlBlob(f.blob,f.name);}
+async function sharePdf(id){
+  const f=pdfFile(id),file=new File([f.blob],f.name,{type:'application/pdf'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Reçu '+f.p.no,text:'Reçu de paiement '+f.p.no});}
+    else{downloadPdf(id);toast('Partage indisponible : PDF téléchargé.');}
+  }catch(e){if(e&&e.name!=='AbortError'){downloadPdf(id);toast('PDF téléchargé.');}}
+}
+
+/* ================= Dépenses (administrateur) ================= */
+const CATS=['Entretien','Réparation','Eau','Électricité','Taxes / impôts','Gardiennage','Autre'];
+function expensesV(){
+  const m=S.month,list=db.expenses.filter(e=>e.date.slice(0,7)===m).sort((a,b)=>b.date.localeCompare(a.date));
+  const tot=list.reduce((a,e)=>a+e.amount,0);
+  return head('Dépenses')+`
+  <div class="mnav"><button onclick="S.month=shiftMonth(S.month,-1);render()">‹</button><b>${monthLabel(m)}</b><button onclick="S.month=shiftMonth(S.month,1);render()">›</button></div>
+  <div class="kpi bad" style="margin-bottom:12px"><small>Total des dépenses</small><b>${money(tot)}</b></div>
+  <div class="card"><h2>Nouvelle dépense</h2>
+  <label>Libellé *</label><input id="e_l" placeholder="Ex : réparation plomberie">
+  <label>Catégorie</label><select id="e_c">${CATS.map(c=>`<option>${c}</option>`).join('')}</select>
+  <label>Montant (${esc(db.settings.currency)}) *</label><input id="e_a" type="number" inputmode="numeric" min="1">
+  <label>Date</label><input id="e_d" type="date" value="${m===curMonth()?todayISO():m+'-01'}">
+  <div class="btns"><button class="btn" onclick="saveExp()">➕ Ajouter</button></div></div>
+  <div class="card"><h2>Liste (${list.length})</h2>${list.length?list.map(e=>`<div class="row"><div class="g"><b>${esc(e.label)}</b><small>${esc(e.cat)} · ${fmtDate(e.date)}</small></div><b>${money(e.amount)}</b><button class="btn sm red" onclick="delExp('${e.id}')">🗑</button></div>`).join(''):'<div class="empty">Aucune dépense ce mois.</div>'}</div>`;
+}
+function saveExp(){
+  if(!isAdmin())return;
+  const l=$('#e_l').value.trim(),a=Math.round(+$('#e_a').value),d=$('#e_d').value;
+  if(!l||!(a>0)||!d){toast('Renseignez libellé, montant et date.');return;}
+  const e={id:uid(),label:l,cat:$('#e_c').value,amount:a,date:d};
+  db.expenses.push(e);fx.set('expenses',e);toast('Dépense ajoutée ✔');render();
+}
+function delExp(id){if(!isAdmin())return;const e=db.expenses.find(x=>x.id===id);if(!e)return;removeDocs('Dépense supprimée',[['expenses',e]]);render();}
+
+/* ================= Plus / Rapports (administrateur) ================= */
+function moreV(){
+  return head('Plus')+`
+  <div class="card"><div class="row" onclick="go('reports')"><div class="g"><b>📈 Rapport annuel</b><small>Attendu, encaissé, dépenses, net · export CSV</small></div>›</div>
+  <div class="row" onclick="go('settings')"><div class="g"><b>⚙️ Paramètres</b><small>Bailleur, reçus, thème, code PIN, compte, sauvegarde</small></div>›</div></div>`;
+}
+function reportsV(){
+  const y=S.ry;let T={e:0,c:0,d:0};
+  const f=moneyN;
+  const rows=Array.from({length:12},(_,i)=>{const k=y+'-'+pad(i+1),e=expectedOf(k),c=collectedOf(k),d=spentOf(k);T.e+=e;T.c+=c;T.d+=d;return `<tr><td>${MONTHS[i].slice(0,4)}.</td><td>${f(e)}</td><td>${f(c)}</td><td>${f(d)}</td><td style="color:${c-d<0?'var(--bad)':'inherit'}">${f(c-d)}</td></tr>`;}).join('');
+  return head('Rapport annuel',"go('more')")+`
+  <div class="mnav"><button onclick="S.ry--;render()">‹</button><b>${y}</b><button onclick="S.ry++;render()">›</button></div>
+  <div class="card" style="overflow-x:auto"><table class="tbl"><thead><tr><th>Mois</th><th>Attendu</th><th>Encaissé</th><th>Dépenses</th><th>Net</th></tr></thead><tbody>${rows}</tbody>
+  <tfoot><tr><td>Total</td><td>${f(T.e)}</td><td>${f(T.c)}</td><td>${f(T.d)}</td><td>${f(T.c-T.d)}</td></tr></tfoot></table>
+  <div class="hint">${db.settings.closedBefore&&(y+'-12-31')<db.settings.closedBefore?'📦 Année archivée : totaux conservés, détail des reçus et export CSV des paiements indisponibles. ':''}Montants en ${esc(db.settings.currency)}. « Encaissé » = paiements affectés au mois (un excédent est reporté sur les mois suivants).</div></div>
+  <div class="btns"><button class="btn sec" onclick="exportCsv('pay',${y})">⬇️ Paiements (CSV)</button><button class="btn sec" onclick="exportCsv('exp',${y})">⬇️ Dépenses (CSV)</button></div>
+  <div class="btns"><button class="btn sec" onclick="exportCsv('arr')">⬇️ Situation des locataires (CSV)</button></div>`;
+}
+function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{let v=String(c==null?'':c);if(typeof c==='string'&&/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}).join(';')).join('\r\n');}
+function exportCsv(kind,y){
+  let rows,name;
+  if(kind==='pay'){rows=[['N° reçu','Date','Locataire','Bien','Mois réglé','Montant','Mode','Encaissé par','Statut','Remarque']].concat(vis().filter(p=>p.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{const t=tById(p.tenantId)||{};return [p.no,p.date,t.name,t.unit,p.month,p.amount,p.method,byLabel(p),live(p)?'Valide':'Annulé',p.note];}));name='paiements-'+y;}
+  else if(kind==='exp'){rows=[['Date','Libellé','Catégorie','Montant']].concat(db.expenses.filter(e=>e.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>[e.date,e.label,e.cat,e.amount]));name='depenses-'+y;}
+  else{rows=[['Locataire','Type','Bien','Loyer','Début','Fin','Total dû','Total payé','Solde (dû)']].concat(db.tenants.map(t=>{const s=stats(t);return [t.name,typeLabel(t),t.unit,t.rent,t.start,t.end,s.due,s.paid,s.balance];}));name='situation-locataires-'+todayISO();}
+  dlBlob(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),name+'.csv');
+}
+
+/* ================= Réglages ================= */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(S.view==='settings')render();});
+function hp(s){let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))|0;return String(h);}
+function settingsV(){
+  const s=db.settings,installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const admin=isAdmin();
+  const shared=admin?`<div class="card"><h2>Bailleur / entreprise</h2>
+  <label>Nom (affiché sur les reçus)</label><input id="s_owner" value="${esc(s.owner)}">
+  <label>Téléphone</label><input id="s_phone" type="tel" value="${esc(s.phone)}">
+  <label>Adresse</label><input id="s_addr" value="${esc(s.address)}">
+  <label>Devise</label><input id="s_cur" value="${esc(s.currency)}">
+  <label>Jour limite de paiement par défaut (1 à 28, 0 = aucun)</label><input id="s_due" type="number" inputmode="numeric" min="0" max="28" value="${esc(s.dueDay||0)}">
+  <label>Indicatif pays pour WhatsApp (ex : 226 Burkina Faso)</label><input id="s_cc" type="tel" value="${esc(s.cc)}">
+  <label>Message en bas du reçu</label><input id="s_foot" value="${esc(s.footer)}">
+  ${MODE==='cloud'?'<div class="hint">Ces informations sont partagées avec le téléphone de l\'encaisseur.</div>':''}</div>`:'';
+  const account=MODE==='cloud'?`<div class="card"><h2>Compte et synchronisation</h2>
+  <p style="margin:0">👤 ${esc(ME.email)}<br>🔑 Rôle : <b>${admin?'Administrateur':'Encaisseur'}</b><br>🔄 État : <b id="sy2">${!navigator.onLine?'hors ligne (les saisies seront envoyées au retour du réseau)':Object.values(pend).some(Boolean)?'envoi en cours…':'synchronisé'}</b></p>
+  <div class="btns"><button class="btn sec" onclick="doLogout()">Se déconnecter</button></div></div>`:'';
+  const imp=(MODE==='cloud'&&admin&&localDb&&localDb.tenants.length&&!localStorage.getItem('gl-sent-cloud'))?`<div class="card"><h2>Données de ce téléphone</h2>
+  <p class="hint" style="margin-top:0">Ce téléphone contient ${localDb.tenants.length} locataire(s) et ${localDb.payments.length} paiement(s) saisis avant la synchronisation. Envoyez-les une seule fois vers le cloud ; les autres téléphones les recevront.</p>
+  <div class="btns"><button class="btn" onclick="uploadData(localDb,'local')">☁️ Envoyer vers le cloud</button></div></div>`:'';
+  return head('Paramètres',admin?"go('more')":"go('home')")+shared+`
+  ${admin?'<div class="btns" style="margin:-4px 0 12px"><button class="btn" onclick="saveSettings()">💾 Enregistrer</button></div>':''}
+  ${account}${imp}
+  ${closureCard()}<div class="card"><h2>Cet appareil · v3.2</h2>
+  <label>Thème</label><select id="s_theme" onchange="saveSettings(true)">${[['auto','Automatique'],['light','Clair'],['dark','Sombre']].map(x=>`<option value="${x[0]}" ${dev.theme===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>
+  <label>Code PIN d'ouverture ${dev.pin?'(actif)':''}</label>
+  <input id="s_pin" type="password" inputmode="numeric" maxlength="6" placeholder="Nouveau code PIN (4 à 6 chiffres)">
+  <div class="btns"><button class="btn sec" onclick="setPin()">${dev.pin?'Changer':'Activer'} le PIN</button>${dev.pin?'<button class="btn red" onclick="clearPin()">Désactiver</button>':''}</div>
+  <div class="hint">Le PIN est une protection simple de l'écran, pas un chiffrement.</div>
+  ${installed?'<p>✔ Application installée sur cet appareil.</p>':deferredPrompt?'<div class="btns"><button class="btn" onclick="installApp()">📲 Installer l\'application</button></div>':'<p class="hint">Pour installer : menu du navigateur ⋮ → « Installer l\'application » / « Ajouter à l\'écran d\'accueil » (iPhone : Partager → Sur l\'écran d\'accueil).</p>'}
+  </div>
+  ${admin?`<div class="card"><h2>Sauvegarde des données</h2>
+  <p class="hint" style="margin-top:0">${MODE==='cloud'?'Vos données sont déjà conservées dans le cloud. Une copie de sécurité reste conseillée.':'Les données restent sur ce téléphone.'} Dernière sauvegarde : <b>${dev.lastBackup?fmtDate(new Date(dev.lastBackup).toISOString().slice(0,10)):'jamais'}</b>.</p>
+  <div class="btns"><button class="btn sec" onclick="exportData()">⬆️ Exporter</button><button class="btn sec" onclick="$('#imp').click()">⬇️ Importer</button></div>
+  <input id="imp" type="file" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])">
+  ${MODE==='local'?'<div class="btns"><button class="btn red" onclick="resetAll()">Effacer toutes les données</button></div>':''}</div>`:''}`;
+}
+function saveSettings(themeOnly){
+  const g=i=>{const e=$('#'+i);return e?e.value.trim():null;};
+  dev.theme=g('s_theme')||dev.theme;saveDev();applyTheme();
+  if(themeOnly===true)return;
+  if(isAdmin()&&$('#s_owner')){
+    Object.assign(db.settings,{owner:g('s_owner'),phone:g('s_phone'),address:g('s_addr'),currency:cleanCur(g('s_cur'))||'FCFA',cc:g('s_cc'),footer:g('s_foot'),dueDay:Math.min(28,Math.max(0,Math.round(+g('s_due'))||0))});
+    fx.settings();
+  }
+  toast('Paramètres enregistrés ✔');
+}
+function setPin(){const v=$('#s_pin').value.trim();if(!/^\d{4,6}$/.test(v)){toast('Le PIN doit contenir 4 à 6 chiffres.');return;}dev.pin=hp(v);saveDev();toast('PIN activé ✔');render();}
+function clearPin(){if(!confirm('Désactiver le code PIN ?'))return;dev.pin='';saveDev();render();}
+async function installApp(){if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;render();}
+async function exportData(){
+  const name='sauvegarde-loyers-'+todayISO()+'.json',blob=new Blob([JSON.stringify(db,null,1)],{type:'application/json'});
+  dev.lastBackup=Date.now();saveDev();
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde Gestion Loyers'});render();return;}}catch(e){if(e&&e.name==='AbortError'){render();return;}}
+  dlBlob(blob,name);toast('Sauvegarde téléchargée ✔');render();
+}
+function checkBackup(d){
+  const T=(re,v)=>typeof v==='string'&&re.test(v),N=v=>typeof v==='number'&&v>0;
+  if(!d||typeof d!=='object'||!Array.isArray(d.tenants)||!Array.isArray(d.payments))throw new Error('structure inattendue');
+  d.tenants.forEach(t=>{if(!t||!T(IDOK,t.id)||typeof t.name!=='string'||!N(t.rent)||!T(MOK,t.start)||(t.end&&!T(MOK,t.end)))throw new Error('locataire invalide');});
+  d.payments.forEach(p=>{if(!p||!T(IDOK,p.id)||!N(p.amount)||!T(MOK,p.month)||!T(DOK,p.date)||!T(IDOK,p.tenantId)||typeof p.no!=='string')throw new Error('paiement invalide');});
+  (d.expenses||[]).forEach(e=>{if(!e||!T(IDOK,e.id)||!N(e.amount)||!T(DOK,e.date))throw new Error('dépense invalide');});
+}
+function importData(f){
+  if(!f||!isAdmin())return;const r=new FileReader();
+  r.onload=()=>{try{
+    const raw=JSON.parse(r.result);checkBackup(raw);
+    const d=norm(raw);
+    if(MODE==='cloud'){uploadData(d,'file');return;}
+    if(!confirm('Remplacer les données actuelles par cette sauvegarde ('+d.tenants.length+' locataire(s), '+d.payments.length+' paiement(s)) ?'))return;
+    db=d;loadDevClean();save();toast('Sauvegarde restaurée ✔');go('home');
+  }catch(e){toast('Fichier invalide ('+(e&&e.message||'format')+').');}};
+  r.readAsText(f);
+}
+function loadDevClean(){['theme','pin','lastBackup','nextReceipt'].forEach(k=>delete db.settings[k]);}
+function resetAll(){if(MODE!=='local')return;if(!confirm('Effacer TOUS les locataires, paiements et dépenses ?'))return;if(!confirm('Dernière confirmation : action irréversible.'))return;db=defaults();save();go('home');}
+
+/* ================= Clôture de l'historique ancien (administrateur, cloud) ================= */
+/* Les paiements d'avant la date de clôture ne sont plus chargés : leurs totaux par mois restent dans le locataire (opening). */
+function computeOpening(t,before){
+  const ob=openBefore(t);if(ob&&ob>=before)return null;
+  const by=Object.assign({},ob?openMap(t):{});
+  db.payments.forEach(p=>{if(live(p)&&p.tenantId===t.id&&p.date<before&&(!ob||p.date>=ob))by[p.month]=(by[p.month]||0)+p.amount;});
+  return {before,bymonth:by};
+}
+function closureCard(){
+  if(MODE!=='cloud'||!isAdmin())return '';
+  const cb=db.settings.closedBefore||'',cy=new Date().getFullYear();
+  const years=db.payments.map(p=>+p.date.slice(0,4)).filter(x=>x>0);
+  const minY=years.length?Math.min(...years):cy;
+  const opts=[];for(let yv=minY+1;yv<=cy-1;yv++){const d=yv+'-01-01';if(!cb||d>cb)opts.push(`<option value="${d}">Avant le ${fmtDate(d)} (${db.payments.filter(p=>p.date<d).length} paiement(s) retirés du chargement)</option>`);}
+  return `<div class="card"><h2>Historique ancien (clôture)</h2>
+  <p class="hint" style="margin-top:0">${db.payments.length} paiement(s) chargés sur ce téléphone. Le service gratuit limite les lectures (50 000 par jour) : en clôturant les années passées, l'application ne recharge plus leurs reçus, mais <b>conserve tous les totaux</b> (soldes, statuts par mois, rapports). Les reçus archivés restent dans Firebase et la clôture peut être annulée.</p>
+  ${cb?`<p style="margin:0 0 8px">📦 Clôturé avant le <b>${fmtDate(cb)}</b>.</p><div class="btns"><button class="btn sec" onclick="undoClosure()">↩ Annuler la clôture</button></div>`:''}
+  ${opts.length?`<label>Clôturer les années</label><select id="cl_d">${opts.join('')}</select><div class="btns"><button class="btn sec" onclick="doClosure()">📦 Clôturer</button></div><div class="hint">Exportez d'abord une sauvegarde (bouton Exporter ci-dessus) et conservez-la.</div>`:'<div class="hint">Aucune année à clôturer pour le moment (la clôture ne concerne que les années entièrement passées).</div>'}
+  </div>`;
+}
+async function doClosure(){
+  if(MODE!=='cloud'||!isAdmin())return;
+  const sel=$('#cl_d'),before=sel&&sel.value;if(!DOK.test(before||''))return;
+  if(!navigator.onLine){toast('Connexion Internet requise.');return;}
+  if(Object.values(pend).some(Boolean)){toast('Attendez la fin de la synchronisation puis recommencez.');return;}
+  if(Date.now()-dev.lastBackup>864e5){toast('Exportez d\'abord une sauvegarde aujourd\'hui (bouton Exporter), puis recommencez.');return;}
+  if(db.payments.some(p=>p.date<before&&!tById(p.tenantId))){alert('Des paiements anciens ne sont rattachés à aucun locataire. Supprimez-les d\'abord (tableau de bord), puis recommencez.');return;}
+  const n=db.payments.filter(p=>p.date<before).length;
+  if(!confirm('Clôturer l\'historique avant le '+fmtDate(before)+' ?\n\n'+n+' paiement(s) ne seront plus chargés. Les totaux, soldes et rapports sont conservés. Les reçus restent dans Firebase et la clôture peut être annulée.\n\nVous ne pourrez plus saisir de paiement daté avant cette date.'))return;
+  const ups=[];db.tenants.forEach(t=>{const o=computeOpening(t,before);if(o)ups.push([t.id,o]);});
+  try{
+    for(let i=0;i<ups.length;i+=400){const b=FB.writeBatch(FB.fs);ups.slice(i,i+400).forEach(([id,o])=>b.update(FB.doc(FB.fs,'tenants',id),{opening:o}));await b.commit();}
+    await FB.setDoc(FB.doc(FB.fs,'settings','main'),{closedBefore:before},{merge:true});
+    toast('Clôture effectuée ✔');
+  }catch(e){permErr(e);}
+}
+async function undoClosure(){
+  if(MODE!=='cloud'||!isAdmin())return;
+  if(!navigator.onLine){toast('Connexion Internet requise.');return;}
+  if(!confirm('Annuler la clôture ? Tous les reçus archivés seront de nouveau chargés (plus de lectures).'))return;
+  try{
+    await FB.setDoc(FB.doc(FB.fs,'settings','main'),{closedBefore:FB.deleteField()},{merge:true});
+    const ids=db.tenants.filter(t=>t.opening).map(t=>t.id);
+    for(let i=0;i<ids.length;i+=400){const b=FB.writeBatch(FB.fs);ids.slice(i,i+400).forEach(id=>b.update(FB.doc(FB.fs,'tenants',id),{opening:FB.deleteField()}));await b.commit();}
+    toast('Clôture annulée ✔');
+  }catch(e){permErr(e);}
+}
+
+/* ================= Cloud : envoi de données (administrateur) ================= */
+async function uploadData(d,kind){
+  if(MODE!=='cloud'||!isAdmin())return;
+  if(!navigator.onLine){toast('Connexion Internet requise pour l\'envoi.');return;}
+  const hasCloud=db.tenants.length||db.payments.length||db.expenses.length;
+  const cnt=d.tenants.length+' locataire(s), '+d.payments.length+' paiement(s) et '+d.expenses.length+' dépense(s)';
+  let msg;
+  if(kind==='file')msg='Restaurer cette sauvegarde ('+cnt+') dans le cloud ?\n\nLes éléments de même identifiant seront REMPLACÉS par ceux du fichier. Les autres éléments du cloud sont conservés (rien n\'est supprimé).';
+  else if(hasCloud)msg='ATTENTION : le cloud contient déjà des données.\n\nEnvoyer les données de ce téléphone ('+cnt+') peut REMPLACER des paiements, annulations ou locataires déjà modifiés dans le cloud. À ne faire que si ces données n\'ont jamais été envoyées.\n\nContinuer ?';
+  else msg='Envoyer '+cnt+' vers le cloud ? (une seule fois)';
+  if(!confirm(msg))return;
+  const ops=[];
+  d.tenants.forEach(t=>{const {deposit,note,...pub}=t;ops.push(['tenants',pub]);ops.push(['tenants_private',{id:t.id,deposit:deposit||0,note:note||''}]);});
+  d.payments.forEach(p=>ops.push(['payments',Object.assign({by:'admin'},p,{createdBy:(p.createdBy&&p.createdBy!=='local')?p.createdBy:ME.uid})]));
+  d.expenses.forEach(e=>ops.push(['expenses',e]));
+  const st=d.settings||{};ops.push(['settings',{id:'main',owner:st.owner||'',phone:st.phone||'',address:st.address||'',currency:cleanCur(st.currency)||'FCFA',cc:st.cc||'226',footer:st.footer||'',dueDay:Math.min(28,Math.max(0,Math.round(+st.dueDay)||0))}]);
+  try{
+    for(let i=0;i<ops.length;i+=400){const b=FB.writeBatch(FB.fs);ops.slice(i,i+400).forEach(([c,o])=>b.set(FB.doc(FB.fs,c,o.id),clean(o)));await b.commit();}
+    toast('Données envoyées ✔');
+    if(kind==='local'){try{localStorage.setItem('gl-sent-cloud','1');}catch(e){}render();}
+  }catch(e){permErr(e);}
+}
+
+/* ================= Cloud : initialisation, connexion, écoute ================= */
+async function initCloud(){
+  let cfg;try{cfg=(await import('./firebase-config.js')).default;}catch(e){throw new Error('config');}
+  if(!cfg||!cfg.apiKey)return false;
+  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const fbapp=A.initializeApp(cfg);
+  const fs=F.initializeFirestore(fbapp,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  FB=Object.assign({},F,Au,{auth:Au.getAuth(fbapp),fs});
+  return true;
+}
+let unsubs=[],R={},PRIV={},BADc={tenants:0,payments:0,expenses:0},migTried=false,lost=false,payUnsub=null,payClosed=null;
+const IDOK=/^[\w-]{1,40}$/,MOK=/^\d{4}-(0[1-9]|1[0-2])$/,DOK=/^\d{4}-\d{2}-\d{2}$/;
+const str=v=>String(v==null?'':v);
+function stopListeners(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];pend={};R={};PRIV={};payUnsub=null;payClosed=null;}
+const goodTenant=t=>typeof t.name==='string'&&typeof t.rent==='number'&&t.rent>0&&MOK.test(t.start||'')&&(!t.end||MOK.test(t.end));
+const goodPay=p=>typeof p.amount==='number'&&p.amount>0&&MOK.test(p.month||'')&&DOK.test(p.date||'')&&typeof p.tenantId==='string'&&IDOK.test(p.tenantId)&&typeof p.no==='string';
+const goodExp=e=>typeof e.amount==='number'&&e.amount>0&&DOK.test(e.date||'');
+function mergePriv(){db.tenants.forEach(t=>{const p=PRIV[t.id];if(p){t.deposit=p.deposit;t.note=p.note;}});}
+/* Migration (administrateur, une fois) : caution et notes quittent le document public du locataire */
+async function migratePriv(a){
+  if(migTried||!navigator.onLine)return;
+  const leg=a.filter(t=>('deposit' in t)||('note' in t));if(!leg.length)return;
+  migTried=true;
+  try{for(let i=0;i<leg.length;i+=200){const b=FB.writeBatch(FB.fs);leg.slice(i,i+200).forEach(t=>{
+    b.set(FB.doc(FB.fs,'tenants_private',t.id),{id:t.id,deposit:+t.deposit||0,note:str(t.note)},{merge:true});
+    b.update(FB.doc(FB.fs,'tenants',t.id),{deposit:FB.deleteField(),note:FB.deleteField()});});await b.commit();}}
+  catch(e){console.warn('migration caution/notes',e);}
+}
+function listenErr(col,e,soft){console.warn(col,e&&e.code);if(!soft&&e&&e.code==='permission-denied')accessLost();}
+function listen(col,assign,soft,q){
+  const un=FB.onSnapshot(q||FB.collection(FB.fs,col),{includeMetadataChanges:true},s=>{
+    pend[col]=s.metadata.hasPendingWrites;
+    if(!s.metadata.fromCache||s.size>0||!navigator.onLine)R[col]=true;
+    const a=[];s.docs.forEach(d=>{if(IDOK.test(d.id))a.push(Object.assign({},d.data(),{id:d.id}));});
+    assign(a);onData();
+  },e=>listenErr(col,e,soft));
+  unsubs.push(un);return un;
+}
+function assignPay(a){
+  const ok=a.filter(goodPay);BADc.payments=a.length-ok.length;
+  db.payments=ok.map(p=>{p.method=str(p.method);p.note=str(p.note);p.no=str(p.no);p.balanceAfter=typeof p.balanceAfter==='number'?p.balanceAfter:0;return p;});
+}
+/* Les paiements antérieurs à la date de clôture ne sont pas chargés (leurs totaux sont dans les locataires) */
+function listenPayments(){
+  const cb=DOK.test(db.settings.closedBefore||'')?db.settings.closedBefore:'';
+  if(payUnsub&&payClosed===cb)return;
+  if(payUnsub){const old=payUnsub;try{old();}catch(e){}unsubs=unsubs.filter(u=>u!==old);}
+  payClosed=cb;
+  const ref=FB.collection(FB.fs,'payments');
+  payUnsub=listen('payments',assignPay,false,cb?FB.query(ref,FB.where('date','>=',cb)):ref);
+}
+function startListeners(){
+  stopListeners();
+  listen('tenants',a=>{
+    const ok=a.filter(goodTenant);BADc.tenants=a.length-ok.length;
+    db.tenants=ok.map(t=>{const x=Object.assign({end:'',deposit:0,note:''},t);x.unit=str(x.unit);x.phone=str(x.phone);x.type=x.type==='magasin'?'magasin':'logement';return x;});
+    mergePriv();if(isAdmin())migratePriv(a);
+  });
+  unsubs.push(FB.onSnapshot(FB.doc(FB.fs,'settings','main'),{includeMetadataChanges:true},s=>{
+    pend.settings=s.metadata.hasPendingWrites;
+    const prevCb=db.settings.closedBefore;
+    if(s.exists()){const d=s.data();delete d.id;Object.assign(db.settings,d);}
+    db.settings.currency=cleanCur(db.settings.currency)||'FCFA';
+    const cbRaw=s.exists()?s.data().closedBefore:'';db.settings.closedBefore=DOK.test(cbRaw||'')?cbRaw:'';
+    db.settings.dueDay=Math.min(28,Math.max(0,Math.round(+db.settings.dueDay)||0));
+    listenPayments();
+    if(S.view==='settings'&&db.settings.closedBefore!==prevCb)render();
+    onData();
+  },e=>{listenErr('settings',e);listenPayments();}));
+  if(isAdmin()){
+    listen('expenses',a=>{const ok=a.filter(goodExp);BADc.expenses=a.length-ok.length;db.expenses=ok.map(e=>{e.label=str(e.label);e.cat=str(e.cat);return e;});});
+    listen('tenants_private',a=>{PRIV={};a.forEach(x=>{PRIV[x.id]={deposit:+x.deposit||0,note:str(x.note)};});mergePriv();},true);
+  }
+  setTimeout(()=>{if(!ME.uid)return;if(!payUnsub)listenPayments();if(!(R.tenants&&R.payments)){R.tenants=R.payments=true;onData();}},4000);
+}
+function overlay(id,html){let d=$('#'+id);if(!d){d=document.createElement('div');d.id=id;d.className='ovl';document.body.appendChild(d);}d.innerHTML=html;return d;}
+function closeOverlay(id){const d=$('#'+id);if(d)d.remove();}
+function authMsg(e){const c=e&&e.code||'';
+  if(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c))return 'E-mail ou mot de passe incorrect.';
+  if(/network/.test(c))return 'Pas de connexion Internet.';
+  if(/too-many/.test(c))return 'Trop de tentatives. Réessayez plus tard.';
+  return 'Erreur de connexion ('+c+').';}
+function showLogin(msg){
+  overlay('login',`<div style="font-size:42px">🏠</div><b style="font-size:20px">Gestion Loyers</b>
+  <input id="l_e" type="email" placeholder="Adresse e-mail" autocomplete="username">
+  <input id="l_p" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button class="btn" onclick="doLogin()">Se connecter</button>
+  <button class="btn lnk" onclick="doReset()">Mot de passe oublié ?</button>
+  <div id="l_m" style="min-height:18px;font-size:13px">${esc(msg||'')}</div>`);
+}
+function doLogin(){
+  const e=$('#l_e').value.trim(),p=$('#l_p').value;if(!e||!p){$('#l_m').textContent='Saisissez e-mail et mot de passe.';return;}
+  $('#l_m').textContent='Connexion…';
+  FB.signInWithEmailAndPassword(FB.auth,e,p).catch(x=>{$('#l_m').textContent=authMsg(x);});
+}
+function doReset(){
+  const e=$('#l_e').value.trim();if(!e){$('#l_m').textContent='Saisissez d\'abord votre e-mail.';return;}
+  FB.sendPasswordResetEmail(FB.auth,e).then(()=>{$('#l_m').textContent='E-mail de réinitialisation envoyé.';}).catch(x=>{$('#l_m').textContent=authMsg(x);});
+}
+function showDenied(u,offline){
+  overlay('login',offline
+   ?`<div style="font-size:42px">📡</div><b style="font-size:18px">Connexion nécessaire</b>
+  <p style="max-width:300px;font-size:14px;margin:0">Pour vérifier ce compte la première fois, connectez-vous à Internet.</p>
+  <button class="btn" onclick="location.reload()">Réessayer</button><button class="btn lnk" onclick="doLogoutNow()">Changer de compte</button>`
+   :`<div style="font-size:42px">⛔</div><b style="font-size:18px">Compte non autorisé</b>
+  <p style="max-width:300px;font-size:14px;margin:0">Aucun rôle n'est attribué à ce compte. Demandez à l'administrateur d'ajouter ce code dans la base :</p>
+  <input readonly value="${esc(u.uid)}" onclick="this.select()" style="font-size:13px">
+  <button class="btn" onclick="doLogoutNow()">Se déconnecter</button>`);
+}
+/* Déconnexion : efface aussi la copie locale des données (téléphone partagé, accès retiré) */
+async function hardLogout(){
+  stopListeners();
+  try{await FB.signOut(FB.auth);}catch(e){}
+  try{await FB.terminate(FB.fs);await FB.clearIndexedDbPersistence(FB.fs);}catch(e){console.warn(e);}
+  try{Object.keys(localStorage).filter(k=>k.indexOf('gl-role-')===0).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  location.reload();
+}
+function doLogout(){
+  const pending=Object.values(pend).some(Boolean);
+  if(!confirm(pending?'Des saisies ne sont pas encore envoyées au serveur. Se déconnecter maintenant peut les PERDRE. Continuer ?':'Se déconnecter de ce téléphone ? Les données mises en cache sur ce téléphone seront effacées.'))return;
+  hardLogout();
+}
+function doLogoutNow(){hardLogout();}
+function accessLost(){
+  if(lost)return;lost=true;stopListeners();
+  try{if(ME.uid)localStorage.removeItem('gl-role-'+ME.uid);}catch(e){}
+  app.innerHTML='';$('nav').style.display='none';
+  overlay('login',`<div style="font-size:42px">⛔</div><b style="font-size:18px">Accès refusé</b>
+  <p style="max-width:300px;font-size:14px;margin:0">Votre accès a été retiré ou les règles de sécurité ne l'autorisent pas. Contactez l'administrateur.</p>
+  <button class="btn" onclick="location.reload()">Réessayer</button><button class="btn lnk" onclick="doLogoutNow()">Se déconnecter</button>`);
+}
+function startAuth(){
+  FB.onAuthStateChanged(FB.auth,async u=>{
+    lost=false;
+    if(!u){
+      stopListeners();ME={uid:null,role:'admin',email:''};db=norm();
+      app.innerHTML='';renderNav();showLogin();return;
+    }
+    const ck='gl-role-'+u.uid;let cached=null;
+    try{cached=localStorage.getItem(ck);}catch(e){}
+    if(cached!=='admin'&&cached!=='collector')cached=null;
+    /* undefined = impossible de vérifier (hors ligne), null = aucun rôle, sinon le rôle */
+    const fetchRole=async()=>{try{const s=await FB.getDoc(FB.doc(FB.fs,'users',u.uid));if(s.exists()){const r=s.data().role;return (r==='admin'||r==='collector')?r:null;}return navigator.onLine?null:undefined;}catch(e){return undefined;}};
+    const enter=role=>{ME={uid:u.uid,role,email:u.email||''};try{localStorage.setItem(ck,role);}catch(e){}closeOverlay('login');db=norm();R={};renderNav();startListeners();go('home',null,'r');};
+    if(cached){
+      enter(cached);
+      fetchRole().then(r=>{
+        if(r===undefined||ME.uid!==u.uid)return;
+        if(r===null){try{localStorage.removeItem(ck);}catch(e){}stopListeners();ME={uid:null,role:'admin',email:''};db=norm();app.innerHTML='';renderNav();showDenied(u);}
+        else if(r!==cached){try{localStorage.setItem(ck,r);}catch(e){}location.reload();}
+      });
+    }else{
+      overlay('login','<div style="font-size:42px">⏳</div><b style="font-size:18px">Vérification du compte…</b>');
+      const r=await fetchRole();
+      if(r)enter(r);else showDenied(u,r===undefined);
+    }
+  });
+}
+function showFatal(){
+  app.innerHTML='';
+  overlay('login',`<div style="font-size:42px">📡</div><b style="font-size:18px">Connexion nécessaire</b>
+  <p style="max-width:300px;font-size:14px;margin:0">Pour la première ouverture, l'application doit se connecter à Internet afin de charger le service de synchronisation.</p>
+  <button class="btn" onclick="location.reload()">Réessayer</button>`);
+}
+
+/* ================= Verrouillage PIN ================= */
+let wrong=0,until=0,hiddenAt=0;
+function lockScreen(){
+  if(!dev.pin||$('#lock'))return;
+  const d=overlay('lock','<div style="font-size:42px">🔒</div><b style="font-size:20px">Gestion Loyers</b><input id="lk" type="password" inputmode="numeric" maxlength="6" placeholder="••••" autocomplete="off"><div id="lke" style="min-height:18px;font-size:13px"></div>');
+  const i=d.querySelector('#lk'),msg=d.querySelector('#lke');i.focus();
+  i.addEventListener('input',()=>{
+    if(Date.now()<until){i.value='';msg.textContent='Trop d\'essais. Réessayez dans '+Math.ceil((until-Date.now())/1000)+' s';return;}
+    if(hp(i.value)===dev.pin){wrong=0;d.remove();}
+    else if(i.value.length>=6){wrong++;i.value='';msg.textContent='Code incorrect';if(wrong>=5)until=Date.now()+30000*Math.min(wrong-4,10);}
+  });
+}
+/* Reverrouillage après 2 minutes en arrière-plan */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(dev.pin&&hiddenAt&&Date.now()-hiddenAt>120000)lockScreen();});
+
+/* ================= Démarrage ================= */
+(async function boot(){
+  try{history.replaceState({v:'home',p:null},'');}catch(e){}
+  lockScreen();
+  let cloud=false;
+  try{cloud=await initCloud();}catch(e){console.warn(e);showFatal();return;}
+  if(cloud){MODE='cloud';localDb=db;db=norm();renderNav();startAuth();}
+  else{renderNav();render();}
+})();
+if('serviceWorker' in navigator){
+  const hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW)toast('Nouvelle version installée','Recharger',()=>location.reload());});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
