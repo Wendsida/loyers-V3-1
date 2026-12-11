@@ -1,4 +1,4 @@
-# loyers-V3-2
+# loyers-V3-1
 # Gestion Loyers v3.2 : synchronisation de 2 téléphones, jour limite de paiement et clôture de l'historique
 
 Deux rôles :
