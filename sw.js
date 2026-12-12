@@ -1,4 +1,4 @@
-const CACHE='lacation-v-3-1';
+const CACHE='gestion-loyers-v3-2';
 const FILES=['./','./index.html','./manifest.webmanifest','./firebase-config.js','./icon-192.png','./icon-512.png'];
 const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
 const MODS=['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(x=>SDK+x);
