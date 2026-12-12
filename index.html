@@ -255,7 +255,8 @@ function updSync(){
   const e=$('#sy');if(!e)return;
   if(MODE==='local'){e.style.display='none';return;}
   const p=Object.values(pend).some(Boolean);
-  e.textContent=(!navigator.onLine?'⚠ hors ligne':p?'⟳ en attente':'✓ synchro')+' · '+(isAdmin()?'Admin':'Encaisseur');
+  const online=navigator.onLine&&Object.values(srv).some(Boolean);
+  e.textContent=(!online?'⚠ non connecté au serveur':p?'⟳ en attente':'✓ synchro')+' · '+(isAdmin()?'Admin':'Encaisseur');
 }
 window.addEventListener('online',updSync);window.addEventListener('offline',updSync);
 function onData(){
@@ -429,7 +430,10 @@ function cancelPay(id){
   const why=(prompt('Annuler cet encaissement ? Le reçu sera marqué ANNULÉ et le montant ne sera plus compté.\n\nMotif de l\'annulation (obligatoire) :','')||'').trim();
   if(why.length<3){toast('Annulation abandonnée : un motif est obligatoire.');return;}
   Object.assign(p,{status:'cancelled',cancelledAt:new Date().toISOString(),cancelledBy:ME.uid||'local',cancelledByRole:isAdmin()?'admin':'collector',cancelReason:why.slice(0,200)});
-  fx.set('payments',p);
+  if(MODE==='cloud'&&!isAdmin()){
+    inval();
+    FB.updateDoc(FB.doc(FB.fs,'payments',id),{status:'cancelled',cancelledAt:p.cancelledAt,cancelledBy:p.cancelledBy,cancelledByRole:'collector',cancelReason:p.cancelReason}).catch(permErr);
+  }else fx.set('payments',p);
   if(isAdmin())toast('Encaissement annulé','Rétablir',()=>restorePay(id));else toast('Encaissement annulé ✔');
   render();
 }
@@ -813,19 +817,33 @@ async function uploadData(d,kind){
 
 /* ================= Cloud : initialisation, connexion, écoute ================= */
 async function initCloud(){
-  let cfg;try{cfg=(await import('./firebase-config.js')).default;}catch(e){throw new Error('config');}
-  if(!cfg||!cfg.apiKey)return false;
+  let mod;
+  try{mod=await import('./firebase-config.js');}
+  catch(e){console.warn(e);throw new Error('Le fichier firebase-config.js est invalide : il ne doit contenir que « export default { ... } », sans ligne « import ».');}
+  const cfg=mod.default;
+  if(!cfg)throw new Error('firebase-config.js doit commencer par « export default { ».');
+  if(!cfg.apiKey){
+    let used=false;try{used=!!localStorage.getItem('gl-cloud-used');}catch(e){}
+    if(used)throw new Error('La configuration Firebase est vide : le fichier firebase-config.js a probablement été écrasé. Remettez votre version (avec votre apiKey).');
+    return false;
+  }
   const B='https://www.gstatic.com/firebasejs/10.14.1/';
-  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  let A,Au,F;
+  try{[A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);}
+  catch(e){console.warn(e);throw new Error('SDK');}
   const fbapp=A.initializeApp(cfg);
-  const fs=F.initializeFirestore(fbapp,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  const fs=F.initializeFirestore(fbapp,{
+    localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()}),
+    experimentalAutoDetectLongPolling:true   /* réseaux mobiles qui coupent le flux Firestore */
+  });
   FB=Object.assign({},F,Au,{auth:Au.getAuth(fbapp),fs});
+  try{localStorage.setItem('gl-cloud-used','1');}catch(e){}
   return true;
 }
-let unsubs=[],R={},PRIV={},BADc={tenants:0,payments:0,expenses:0},migTried=false,lost=false,payUnsub=null,payClosed=null;
+let srv={},unsubs=[],R={},PRIV={},BADc={tenants:0,payments:0,expenses:0},migTried=false,lost=false,payUnsub=null,payClosed=null;
 const IDOK=/^[\w-]{1,40}$/,MOK=/^\d{4}-(0[1-9]|1[0-2])$/,DOK=/^\d{4}-\d{2}-\d{2}$/;
 const str=v=>String(v==null?'':v);
-function stopListeners(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];pend={};R={};PRIV={};payUnsub=null;payClosed=null;}
+function stopListeners(){unsubs.forEach(u=>{try{u();}catch(e){}});unsubs=[];pend={};srv={};R={};PRIV={};payUnsub=null;payClosed=null;}
 const goodTenant=t=>typeof t.name==='string'&&typeof t.rent==='number'&&t.rent>0&&MOK.test(t.start||'')&&(!t.end||MOK.test(t.end));
 const goodPay=p=>typeof p.amount==='number'&&p.amount>0&&MOK.test(p.month||'')&&DOK.test(p.date||'')&&typeof p.tenantId==='string'&&IDOK.test(p.tenantId)&&typeof p.no==='string';
 const goodExp=e=>typeof e.amount==='number'&&e.amount>0&&DOK.test(e.date||'');
@@ -840,10 +858,14 @@ async function migratePriv(a){
     b.update(FB.doc(FB.fs,'tenants',t.id),{deposit:FB.deleteField(),note:FB.deleteField()});});await b.commit();}}
   catch(e){console.warn('migration caution/notes',e);}
 }
-function listenErr(col,e,soft){console.warn(col,e&&e.code);if(!soft&&e&&e.code==='permission-denied')accessLost();}
+function listenErr(col,e,soft){
+  console.warn(col,e&&e.code);
+  if(e&&e.code==='permission-denied'){if(!soft)accessLost();return;}
+  toast('Synchronisation impossible ('+(e&&e.code||'erreur')+'). Vérifiez Internet.');
+}
 function listen(col,assign,soft,q){
   const un=FB.onSnapshot(q||FB.collection(FB.fs,col),{includeMetadataChanges:true},s=>{
-    pend[col]=s.metadata.hasPendingWrites;
+    pend[col]=s.metadata.hasPendingWrites;srv[col]=!s.metadata.fromCache;
     if(!s.metadata.fromCache||s.size>0||!navigator.onLine)R[col]=true;
     const a=[];s.docs.forEach(d=>{if(IDOK.test(d.id))a.push(Object.assign({},d.data(),{id:d.id}));});
     assign(a);onData();
@@ -871,7 +893,7 @@ function startListeners(){
     mergePriv();if(isAdmin())migratePriv(a);
   });
   unsubs.push(FB.onSnapshot(FB.doc(FB.fs,'settings','main'),{includeMetadataChanges:true},s=>{
-    pend.settings=s.metadata.hasPendingWrites;
+    pend.settings=s.metadata.hasPendingWrites;srv.settings=!s.metadata.fromCache;
     const prevCb=db.settings.closedBefore;
     if(s.exists()){const d=s.data();delete d.id;Object.assign(db.settings,d);}
     db.settings.currency=cleanCur(db.settings.currency)||'FCFA';
@@ -970,10 +992,15 @@ function startAuth(){
     }
   });
 }
-function showFatal(){
+function showFatal(msg){
   app.innerHTML='';
-  overlay('login',`<div style="font-size:42px">📡</div><b style="font-size:18px">Connexion nécessaire</b>
+  const sdk=!msg||msg==='SDK';
+  overlay('login',sdk
+   ?`<div style="font-size:42px">📡</div><b style="font-size:18px">Connexion nécessaire</b>
   <p style="max-width:300px;font-size:14px;margin:0">Pour la première ouverture, l'application doit se connecter à Internet afin de charger le service de synchronisation.</p>
+  <button class="btn" onclick="location.reload()">Réessayer</button>`
+   :`<div style="font-size:42px">⚙️</div><b style="font-size:18px">Configuration à corriger</b>
+  <p style="max-width:320px;font-size:14px;margin:0">${esc(msg)}</p>
   <button class="btn" onclick="location.reload()">Réessayer</button>`);
 }
 
@@ -997,7 +1024,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
   try{history.replaceState({v:'home',p:null},'');}catch(e){}
   lockScreen();
   let cloud=false;
-  try{cloud=await initCloud();}catch(e){console.warn(e);showFatal();return;}
+  try{cloud=await initCloud();}catch(e){console.warn(e);showFatal(e&&e.message);return;}
   if(cloud){MODE='cloud';localDb=db;db=norm();renderNav();startAuth();}
   else{renderNav();render();}
 })();
