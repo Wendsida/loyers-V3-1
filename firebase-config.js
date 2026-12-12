@@ -1,4 +1,4 @@
-export default {
+const firebaseConfig = {
   apiKey: "AIzaSyC3QwJPM1lsHHWF--rdNbc3czafgt9kX9k",
   authDomain: "lacation-v-3-1.firebaseapp.com",
   projectId: "lacation-v-3-1",
