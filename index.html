@@ -827,10 +827,10 @@ async function initCloud(){
     if(used)throw new Error('La configuration Firebase est vide : le fichier firebase-config.js a probablement été écrasé. Remettez votre version (avec votre apiKey).');
     return false;
   }
-  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  /* Service Firebase embarqué dans l'application (firebase-sdk.js) : plus de dépendance à gstatic.com */
   let A,Au,F;
-  try{[A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);}
-  catch(e){console.warn(e);throw new Error('SDK');}
+  try{A=Au=F=await import('./firebase-sdk.js');}
+  catch(e){console.warn(e);const x=new Error('SDK');x.detail=String(e&&e.message||e);throw x;}
   const fbapp=A.initializeApp(cfg);
   const fs=F.initializeFirestore(fbapp,{
     localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()}),
@@ -992,12 +992,13 @@ function startAuth(){
     }
   });
 }
-function showFatal(msg){
+function showFatal(msg,detail){
   app.innerHTML='';
   const sdk=!msg||msg==='SDK';
+  const det=detail?`<p style="max-width:320px;font-size:11px;opacity:.8;margin:6px 0 0;word-break:break-word">Détail technique : ${esc(String(detail).slice(0,200))}</p>`:'';
   overlay('login',sdk
    ?`<div style="font-size:42px">📡</div><b style="font-size:18px">Connexion nécessaire</b>
-  <p style="max-width:300px;font-size:14px;margin:0">Pour la première ouverture, l'application doit se connecter à Internet afin de charger le service de synchronisation.</p>
+  <p style="max-width:300px;font-size:14px;margin:0">Impossible de charger le service de synchronisation (fichier firebase-sdk.js). Vérifiez Internet, puis réessayez.</p>${det}
   <button class="btn" onclick="location.reload()">Réessayer</button>`
    :`<div style="font-size:42px">⚙️</div><b style="font-size:18px">Configuration à corriger</b>
   <p style="max-width:320px;font-size:14px;margin:0">${esc(msg)}</p>
@@ -1024,7 +1025,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Da
   try{history.replaceState({v:'home',p:null},'');}catch(e){}
   lockScreen();
   let cloud=false;
-  try{cloud=await initCloud();}catch(e){console.warn(e);showFatal(e&&e.message);return;}
+  try{cloud=await initCloud();}catch(e){console.warn(e);showFatal(e&&e.message,e&&e.detail);return;}
   if(cloud){MODE='cloud';localDb=db;db=norm();renderNav();startAuth();}
   else{renderNav();render();}
 })();
