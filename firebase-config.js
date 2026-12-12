@@ -1,5 +1,5 @@
 export default {
-  apiKey: "lacation-v-3-1",
+  apiKey: "AIzaSyC3QwJPM1lsHHWF--rdNbc3czafgt9kX9k",
   authDomain: "lacation-v-3-1.firebaseapp.com",
   projectId: "lacation-v-3-1",
   storageBucket: "lacation-v-3-1.firebasestorage.app",
