@@ -1,12 +1,9 @@
-// ATTENTION : ne remplacez JAMAIS ce fichier par celui d'un zip une fois votre configuration saisie.
-// Collez ici les valeurs de la console Firebase (Paramètres du projet > Vos applications > Configuration SDK).
-// Le fichier doit rester sous la forme « export default { ... } » : pas de ligne « import », pas de « const firebaseConfig ».
-// Tant que "apiKey" est vide, l'application fonctionne en mode local (sans synchronisation).
 export default {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyC3QwJPM1lsHHWF--rdNbc3czafgt9kX9k",
+  authDomain: "lacation-v-3-1.firebaseapp.com",
+  projectId: "lacation-v-3-1",
+  storageBucket: "lacation-v-3-1.firebasestorage.app",
+  messagingSenderId: "45436248386",
+  appId: "1:45436248386:web:01a60dcd480ab0f1c2e8db",
+  measurementId: "G-ESZEHB35SN"
 };
