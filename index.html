@@ -253,7 +253,7 @@ function render(){
 let pend={};
 function updSync(){
   const e=$('#sy');if(!e)return;
-  if(MODE==='local'){e.style.display='none';return;}
+  if(MODE==='local'){e.textContent='💾 MODE LOCAL · non synchronisé';return;}
   const p=Object.values(pend).some(Boolean);
   const online=navigator.onLine&&Object.values(srv).some(Boolean);
   e.textContent=(!online?'⚠ non connecté au serveur':p?'⟳ en attente':'✓ synchro')+' · '+(isAdmin()?'Admin':'Encaisseur');

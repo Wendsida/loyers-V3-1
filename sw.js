@@ -1,4 +1,4 @@
-const CACHE='gestion-loyers-v3-4';
+const CACHE='gestion-loyers-v3-5';
 const FILES=['./','./index.html','./manifest.webmanifest','./firebase-config.js','./firebase-sdk.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(CACHE);
